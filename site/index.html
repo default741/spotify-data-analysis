@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course: a data science project from start to finish</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="index.html">What explains a song's streams?</a><a href="index.html" aria-current="page">Course</a><a href="learning-guide.html">Learning guide</a><a href="whitepaper.html">Whitepaper</a><a href="reports/index.html">Reports</a><a href="spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="course-a-data-science-project-from-start-to-finish">Course: a data science project from start to finish</h1>
+<p>This course follows one real project through eight stages. You will predict how many Spotify streams a popular song has, and learn why each step is done.</p>
+<p><strong>You need</strong> basic Python: variables, functions, loops and imports. You don't need any data science experience.</p>
+<h2 id="lessons">Lessons</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Lesson</th>
+<th>Notebook</th>
+<th>Main question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="lessons/01-data-gathering.html">Data gathering</a></td>
+<td>–</td>
+<td>Where does the data come from, and can we trust it?</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="lessons/02-cleaning.html">Cleaning and processing</a></td>
+<td><a href="notebooks/02-cleaning.html">Notebook</a></td>
+<td>What is broken, and how do we repair it?</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="lessons/03-eda.html">Exploratory data analysis</a></td>
+<td><a href="notebooks/03-eda.html">Notebook</a></td>
+<td>What patterns are in the data?</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="lessons/04-feature-engineering.html">Feature engineering</a></td>
+<td><a href="notebooks/04-features.html">Notebook</a></td>
+<td>Which new columns add information?</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="lessons/05-preprocessing.html">Preprocessing and feature selection</a></td>
+<td><a href="notebooks/05-preprocessing.html">Notebook</a></td>
+<td>How do we prepare data without cheating?</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="lessons/06-baselines.html">Baselines and cross-validation</a></td>
+<td><a href="notebooks/06-baselines.html">Notebook</a></td>
+<td>Which models work, and how sure are we?</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="lessons/07-tuning.html">Hyperparameter tuning</a></td>
+<td><a href="notebooks/07-tuning.html">Notebook</a></td>
+<td>Can better settings improve them?</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="lessons/08-results.html">Metrics and results</a></td>
+<td><a href="notebooks/08-results.html">Notebook</a></td>
+<td>How good is the final model really?</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="learning-guide.html">learning guide</a> explains every technical term. The <a href="changes.html">change log</a> lists what changed from the original 2024 project and why.</p>
+<h2 id="where-cross-validation-appears">Where cross-validation appears</h2>
+<p>Cross-validation is the thread that runs through the course:</p>
+<ul>
+<li><strong>Stage 2</strong> plans the folds.</li>
+<li><strong>Stages 4 and 5</strong> use them to judge features and preprocessing.</li>
+<li><strong>Stage 6</strong> explains the method in full and shows why one split is not enough.</li>
+<li><strong>Stage 7</strong> uses it for tuning, and then nested cross-validation to check the tuning.</li>
+</ul>
+<h2 id="run-it-yourself">Run it yourself</h2>
+<p>Install <a href="https://git-scm.com/">Git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, then run:</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/default741/spotify-data-analysis.git
+<span class="nb">cd</span><span class="w"> </span>spotify-data-analysis
+uv<span class="w"> </span>sync
+uv<span class="w"> </span>run<span class="w"> </span>spotify-streams<span class="w"> </span>download
+uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>jupyterlab<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>course/notebooks
+</code></pre></div>
+<p>Run the notebooks in order from 02 to 08, because later ones read results saved by earlier ones. Notebook 07 takes a few minutes.</p>
+<p>Before you use the data, read the <a href="lessons/01-data-gathering.html#4-check-whether-you-may-use-it">licensing notes</a>.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

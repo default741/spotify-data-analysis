@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Hyperparameter tuning</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="../reports/index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="7-hyperparameter-tuning">7. Hyperparameter tuning</h1>
+<p><strong>Notebook:</strong> <a href="../notebooks/07-tuning.html">07-tuning.ipynb</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this lesson you can:</p>
+<ul>
+<li>explain what hyperparameters are</li>
+<li>run a random search with cross-validation</li>
+<li>check whether tuning gave an overly optimistic score</li>
+</ul>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Hyperparameter:</strong> a setting chosen before training, such as the depth of a tree.</li>
+<li><strong>Search space:</strong> the values that may be tried.</li>
+<li><strong>Random search:</strong> trying random combinations from the search space.</li>
+<li><strong>Nested cross-validation:</strong> a check of the whole tuning process on songs it did not use.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-define-the-search-spaces">1. Define the search spaces</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Setting</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge regression</td>
+<td>strength of the penalty (<code>alpha</code>)</td>
+<td>0.01 to 1,000</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>depth of trees</td>
+<td>6, 10, 15 or no limit</td>
+</tr>
+<tr>
+<td></td>
+<td>share of features tried per split</td>
+<td>0.15 to 1</td>
+</tr>
+<tr>
+<td></td>
+<td>smallest leaf</td>
+<td>1 to 10 songs</td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td>number of trees</td>
+<td>100 to 800</td>
+</tr>
+<tr>
+<td></td>
+<td>learning rate</td>
+<td>0.01 to 0.2</td>
+</tr>
+<tr>
+<td></td>
+<td>depth of trees</td>
+<td>2 to 5</td>
+</tr>
+<tr>
+<td></td>
+<td>smallest leaf</td>
+<td>1 to 30 songs</td>
+</tr>
+<tr>
+<td></td>
+<td>share of songs per tree</td>
+<td>0.5 to 1</td>
+</tr>
+<tr>
+<td></td>
+<td>share of features per split</td>
+<td>0.2 to 1</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-search-with-cross-validation">2. Search with cross-validation</h3>
+<p>Each model gets 60 random combinations. Each combination is scored on the same 15 folds as in stage 6.</p>
+<p><img alt="Error of all 60 settings for each model, with the default as a dashed line." src="../figures/course/07-tuning-search.png"/></p>
+<h3 id="3-compare-with-the-defaults">3. Compare with the defaults</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Default error</th>
+<th>Tuned error</th>
+<th>Folds improved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gradient boosting</td>
+<td>0.199</td>
+<td><strong>0.191</strong></td>
+<td>14 of 15</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>0.199</td>
+<td>0.198</td>
+<td>9 of 15</td>
+</tr>
+<tr>
+<td>Ridge regression</td>
+<td>0.211</td>
+<td>0.210</td>
+<td>8 of 15</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only gradient boosting gains clearly. The best version uses many small steps: 658 trees with a learning rate of 0.013. The random forest and ridge regression were already close to their best.</p>
+<h3 id="4-check-for-optimism">4. Check for optimism</h3>
+<p>We picked the best of 60 results on the same folds. Some of its success may be luck. <strong>Nested cross-validation</strong> checks this with two loops:</p>
+<ul>
+<li>The <strong>outer loop</strong> holds out one fold.</li>
+<li>The <strong>inner loop</strong> runs the whole search on the remaining songs, with its own folds.</li>
+<li>The winner is scored on the outer fold, which the search never saw.</li>
+</ul>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Estimate for gradient boosting</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usual cross-validation (same five outer folds)</td>
+<td>0.192</td>
+</tr>
+<tr>
+<td>Nested cross-validation</td>
+<td>0.194</td>
+</tr>
+</tbody>
+</table></div>
+<p>The difference is small, so the tuned score is only slightly optimistic.</p>
+<h3 id="5-fix-the-final-model">5. Fix the final model</h3>
+<p>Tuned gradient boosting has the lowest error and beats the tuned random forest in 13 of 15 folds. It becomes the final model <strong>now</strong>, before we open the test set.</p>
+<h2 id="why-we-did-it-this-way">Why we did it this way</h2>
+<ul>
+<li><strong>Random instead of grid search.</strong> A grid with six settings needs an enormous number of combinations. Random search covers the space with far fewer.</li>
+<li><strong>Equal budgets.</strong> Every model gets 60 tries, so none is favoured.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Tuning on the test set.</li>
+<li>Reporting the best tuning score as the final performance.</li>
+<li>Tuning only your favourite model.</li>
+<li>Expecting tuning to rescue poor data.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Tuning helped one model clearly and two hardly at all.</li>
+<li>Better features (stage 4) brought more than tuning did for ridge regression.</li>
+<li>Decide on the final model before looking at the test set.</li>
+</ul>
+<h2 id="practice-questions">Practice questions</h2>
+<ol>
+<li>How many times was gradient boosting trained during its search?</li>
+<li>The best learning rate, 0.013, is close to the lower limit of 0.01. What could you try next?</li>
+<li>When would nested cross-validation show a large difference?</li>
+</ol>
+<details>
+<summary>Suggested answers</summary>
+<ol>
+<li>900 times: 60 settings × 15 folds. One more fit on all training songs follows at the end.</li>
+<li>Extend the range to lower learning rates and allow more trees.</li>
+<li>With few songs and many settings to try, because luck then plays a larger role.</li>
+</ol>
+</details>
+<p><strong>Previous:</strong> <a href="06-baselines.html">6. Baselines and cross-validation</a> · <strong>Next:</strong> <a href="08-results.html">8. Metrics and results</a></p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

@@ -17,3 +17,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Slide builder and website output
+node_modules/

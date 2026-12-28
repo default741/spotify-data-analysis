@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from joblib import Parallel, delayed
+from joblib import Parallel, delayed, parallel_config
 from scipy.stats import pearsonr, spearmanr
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
@@ -16,7 +16,7 @@ from sklearn.model_selection import GroupKFold, KFold, RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 
 from spotify_streams.config import load_config
-from spotify_streams.data import TARGET, clean, load_raw
+from spotify_streams.data import TARGET, TITLE, clean, load_raw
 from spotify_streams.features import (
     AUDIO,
     CHARTS,
@@ -302,7 +302,7 @@ def run_selection(course: Course) -> dict[str, Any]:
     means = folds.groupby("name")["rmse_log"].mean()
     options = {}
     for selector in SELECTORS:
-        counts = Parallel(n_jobs=-1)(
+        counts = Parallel(n_jobs=-1, max_nbytes=None)(
             delayed(_selected)(course, columns, selector, train)
             for train, _ in course.folds
         )
@@ -429,7 +429,8 @@ def _nested(course: Course, name: str, model: Pipeline) -> list[float]:
     for train, held_out in course.folds[:count]:
         inner = make_folds(course.groups.iloc[train], count, 1, course.seed)
         search = _search(course, name, model, inner)
-        search.fit(course.train.iloc[train], course.target[train])
+        with parallel_config(max_nbytes=None):
+            search.fit(course.train.iloc[train], course.target[train])
         predicted = search.predict(course.train.iloc[held_out])
         scores.append(ev.score(course.target[held_out], predicted)["rmse_log"])
     return scores
@@ -443,7 +444,9 @@ def run_tuning(course: Course) -> dict[str, Any]:
     tuned, estimators = {}, {}
     for name in baselines["top"]:
         search = _search(course, name, models[name], course.folds)
-        search.fit(course.train, course.target)
+        # The data is small, so workers receive copies instead of shared files.
+        with parallel_config(max_nbytes=None):
+            search.fit(course.train, course.target)
         errors = -search.cv_results_["mean_test_score"]
         tuned[name] = {
             "settings": _plain(search.best_params_),
@@ -559,6 +562,19 @@ def _error_groups(course: Course, target: np.ndarray, predicted: np.ndarray) -> 
     return results
 
 
+def _largest_errors(course: Course, target: np.ndarray, predicted: np.ndarray) -> list:
+    """Return the five test songs with the largest errors."""
+    order = np.argsort(-np.abs(predicted - target))[:5]
+    return [
+        {
+            "song": str(course.test[TITLE].iloc[row]),
+            "actual_millions": round(float(10 ** target[row] / 1e6), 1),
+            "predicted_millions": round(float(10 ** predicted[row] / 1e6), 1),
+        }
+        for row in order
+    ]
+
+
 def run_results(course: Course) -> dict[str, Any]:
     """Open the test set once and compare every model."""
     final = course.load("tuning")["final"]
@@ -602,6 +618,7 @@ def run_results(course: Course) -> dict[str, Any]:
         "within_factor_two": float(np.mean(np.abs(errors) <= np.log10(2))),
         "importance": _importance(course, fitted[best], target),
         "error_groups": _error_groups(course, target, predictions[best]),
+        "largest_errors": _largest_errors(course, target, predictions[best]),
         "actual_log": np.round(target, 2).tolist(),
         "predicted_log": np.round(predictions[best], 2).tolist(),
     }

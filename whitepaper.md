@@ -1,123 +1,118 @@
-# Explaining Spotify Stream Counts with Models Built from Scratch
+# What Explains a Song's Spotify Streams?
 
 **Abde Manaaf Ghadiali**
 
-*This work began as an assignment for CSCI 6364 Machine Learning, a graduate course at George Washington University, in March 2024. It was reproduced, corrected and extended in December 2026.*
+*This work began as an assignment for CSCI 6364 Machine Learning, a graduate course at George Washington University, in March 2024. It was reproduced, corrected and rebuilt as a complete pipeline in December 2026.*
 
 ## Abstract
 
-Why do some popular songs have billions of streams while others have a fraction of that? This study predicts total Spotify streams for 952 popular songs from playlist counts, chart presence, release details and audio features. The original model, a linear regression written from scratch, reaches an R² of 0.73 on 190 test songs. A model that uses only the number of Spotify playlists reaches 0.51. A review of the original work found data errors, mild data leakage and a validation score that owed much to a lucky split. A corrected experiment with 25 test folds gives an average R² of 0.75 for linear regression and 0.81 for a random forest. Playlist counts carry most of the signal, while audio features add little. The models describe popularity that already exists and do not predict future hits.
+Why do some popular songs have billions of streams while others have a fraction of that? This study predicts the total Spotify streams of 947 popular songs from playlist counts, chart presence, release details and audio features. Six models were compared with repeated cross-validation that keeps each lead artist's songs together. The best three were tuned, and the final model was tested once on 206 held-out songs. Tuned gradient boosting explains 81% of the variation in log streams, and 82% of its predictions fall between half and double the true value. Its mean absolute error is 24% lower than that of the original model, a linear regression written from scratch. Playlist counts carry most of the signal, followed by charts and song age. Audio features add nothing measurable. The model describes popularity that already exists and does not predict future hits.
 
 ## 1. Problem statement
 
-The assignment was to implement a machine learning algorithm from basic operations and use it to predict a song's streams. This paper asks three questions:
+The original assignment was to implement a machine learning algorithm from basic operations and use it to predict a song's streams. This paper asks three questions:
 
-1. How well can a song's streams be explained by its playlist and chart presence, release details and audio features?
+1. How well can playlists, charts, release details and audio features explain a popular song's streams?
 2. Which of these groups matters most?
-3. Do the original results hold up under stricter evaluation?
+3. How much do careful framing and evaluation change the result of the original project?
 
 ## 2. Data
 
 The data is *Most Streamed Spotify Songs 2023*, published on Kaggle [1]. It has 953 songs and 24 columns: track and artist names, release date, playlist counts and chart presence on several platforms, ten musical properties and the total number of streams.
 
-The dataset page does not explain how the values were collected, and its licence is unclear. The file is therefore not shared with this project.
+The dataset page does not explain how or when the values were collected, and its licence is unclear. The file is therefore not shared with this project.
 
 ## 3. Preprocessing
 
-- One song was removed because its stream count contained text, leaving 952.
-- Commas were removed from numbers such as "1,281".
-- Fifty missing Shazam values were read as "not in the chart".
-- Key and mode were converted to columns of 0s and 1s.
-- Logarithms of playlist counts and a flag for songs released after 2010 were added.
-- Features and target were scaled from 0 to 1 using the training songs.
+**Cleaning.** One row without a numeric stream count and one song with an implausible 2,762 streams were removed. Four repeated songs were reduced to one entry each, which leaves 947 songs. Commas were removed from 86 numbers stored as text.
 
-**Missing keys.** The key is missing for 95 songs, and no song is listed in C. Spotify encodes C as 0 [2], so these values were probably lost when 0 was treated as empty. The original work filled 80 of them with other keys. The corrected experiment gives missing keys their own category.
+**Missing values.** Fifty songs have no Shazam value. The original project read this as "not in the chart". However, these songs are on a median of about 10,200 Spotify playlists, compared with 1,500 for songs with a recorded 0. The blanks are therefore treated as unknown. The key is missing for 94 songs, and no song is listed in C. Spotify encodes C as 0 [2], so these values were probably lost. They form their own category.
+
+**Test set.** Lead artists were drawn at random until at least 20% of the songs were set aside. This gives 741 training songs and 206 test songs. No lead artist is on both sides, although 61% of test songs share at least one artist with training through collaborations.
 
 ## 4. Exploratory analysis
 
-Streams are very uneven. The median is 291 million, the mean 514 million and the maximum 3.7 billion.
+All target-related analysis used training songs only. Streams are very uneven: the median is 293 million and the mean 503 million. The logarithm is far more balanced, so log10 of streams became the target.
 
-![Figure 1. Correlation of each numeric column with streams.](figures/correlations_with_streams.png)
+![Figure 1. Rank correlation of each raw feature with streams, training songs only.](figures/course/03-rank-links.png)
 
-Spotify and Apple Music playlist counts have correlations of 0.79 and 0.77 with streams. Chart features are weaker, and no audio feature goes beyond 0.11 in either direction. Playlist counts also overlap: those of Spotify and Deezer have a correlation of 0.83.
-
-The original correlation analysis excluded 123 songs because it treated values with commas and blank Shazam entries as missing. These songs were far more popular than the rest, averaging 1.46 billion streams against 374 million. The figures here use all 952 songs.
+Playlist counts have the strongest links with streams, led by Spotify with 0.84. Release year follows with -0.69: older songs had more time to collect streams, and only lasting hits from earlier years are in the list. No audio feature goes beyond 0.13 in either direction.
 
 ## 5. Methods
 
-**Linear regression.** The main model minimises squared error with an L2 penalty, as in ridge regression [3]. It is trained by gradient descent for 8,000 steps with a learning rate of 0.1.
+**Features.** Seven groups of new features were tested by adding each to the raw columns. A group was kept if it lowered the cross-validated error. Song age, logarithms of playlist counts, the playlist mix and the number of charts entered were kept. Collaboration, release timing and a mood score were dropped.
 
-**Neural network.** This model has two hidden layers of 32 units with ReLU activations. The original version stopped learning almost at once, because its gradients were rounded to two decimals. The corrected version removes the rounding and uses He initialisation [4].
+**Preprocessing.** Median imputation, one-hot encoding and scaling were part of each model's pipeline and were fitted on training folds only. Four ways of selecting features were compared. None improved the error by more than the limit of 0.005 set in advance, so all features were kept.
 
-**Random forest.** The forest averages 100 regression trees with a maximum depth of five, each trained on a bootstrap sample [5]. Every split considers all features. The original code crashed before producing a result and was repaired.
+**Models.** Six models from scikit-learn [3] were compared: ridge regression [4], k-nearest neighbours, support vector regression, a decision tree, a random forest [5] and gradient boosting [6]. A constant prediction of the median served as the reference.
 
-**Baselines.** The simplest baseline predicts the mean for every song. The second is a linear regression on Spotify playlist count alone.
-
-All three main models are written in NumPy [6]. scikit-learn [7] provides baselines and reference results for testing.
+**Original model.** The 2024 model is a linear regression with an L2 penalty, written in NumPy [7] and trained by gradient descent on raw streams.
 
 ## 6. Experimental setup
 
-**Original experiment.** The songs were split at random into 610 for training, 152 for validation and 190 for testing. The final model was trained on training and validation songs together. To see how much the split matters, the procedure was repeated on 200 new random splits.
+**Cross-validation.** Every decision used the same 15 folds: five folds, repeated three times, with each lead artist's songs kept together. The main metric is the root mean squared error (RMSE) on log10 streams. An error of 0.30 means being wrong by a factor of about 2.
 
-**Corrected experiment.** Models were compared with five-fold cross-validation, repeated five times. The changes were fixed before the scores were seen:
+**Tuning.** The three best models received 60 random settings each [8]. Nested cross-validation then repeated the whole search for the winner, to check whether its score was too optimistic.
 
-- features are selected inside each training fold, because choosing them from all songs leaks information [8]
-- copies of the same song stay together
-- redundant columns are removed, and the intercept is not penalised
-- one song with an implausible 2,762 streams is excluded, leaving 951
-- negative predictions are set to 0
+**Testing.** The final model was fixed before the test set was opened. The original model was retrained on the same 741 songs. Confidence intervals come from 2,000 bootstrap samples of test artists.
 
 ## 7. Results
 
-### 7.1 Original experiment
+### 7.1 Cross-validation
 
-The reproduction matches every score printed in the 2024 notebook.
+![Figure 2. Validation error of each model. Small dots are folds and large dots are means.](figures/course/06-baseline-scores.png)
 
-| Model | Test R² | Mean R² over 200 splits |
-|---|---|---|
-| Mean | -0.01 | -0.01 |
-| Spotify playlists only | 0.51 | 0.61 |
-| Linear regression | **0.73** | **0.77** |
+All six models clearly beat the reference. Gradient boosting and random forest are practically equal at 0.199, and ridge regression is close at 0.211. The decision tree fits the training songs perfectly but has the highest validation error of the six, a clear case of overfitting.
 
-On the test set, the linear model has a mean absolute error of 185 million streams and a root mean squared error of 257 million. It beat the playlist baseline on all 200 splits.
-
-![Figure 2. The assignment's scores compared with 200 random splits.](figures/original_split_variation.png)
-
-The original validation R² of 0.84 lies above the middle 90% of the repeated results. The test score of 0.73 is a fairer summary.
-
-### 7.2 Corrected experiment
-
-| Model | Mean R² | SD | MAE (millions) |
+| Model | Default error | Tuned error | Folds improved |
 |---|---|---|---|
-| Mean | 0.00 | 0.01 | 416 |
-| Spotify playlists only | 0.61 | 0.07 | 228 |
-| Neural network | 0.70 | 0.06 | 210 |
-| Linear regression, corrected | 0.75 | 0.04 | 191 |
-| Linear regression, original | 0.77 | 0.04 | 185 |
-| Random forest | **0.81** | 0.04 | **156** |
+| Gradient boosting | 0.199 | **0.191** | 14 of 15 |
+| Random forest | 0.199 | 0.198 | 9 of 15 |
+| Ridge regression | 0.211 | 0.210 | 8 of 15 |
 
-![Figure 3. Scores on 25 test folds. Small dots are folds and large dots are means.](figures/corrected_model_comparison.png)
+Nested cross-validation gives 0.194 for gradient boosting, compared with 0.192 on the same folds without nesting. The tuned score is therefore only slightly optimistic.
 
-The random forest beat the corrected linear model on 23 of 25 folds.
+### 7.2 Test set
+
+| Model | RMSE (log10) | R² (log) | MAE (millions) | R² (streams) |
+|---|---|---|---|---|
+| Median predictor | 0.528 | 0.00 | 431 | -0.14 |
+| Original model (2024) | 0.501 | 0.10 | 198 | 0.81 |
+| Ridge regression, tuned | 0.250 | 0.78 | 180 | 0.74 |
+| Random forest, tuned | **0.225** | **0.82** | 162 | 0.82 |
+| Gradient boosting, tuned (final) | 0.232 | 0.81 | **151** | **0.85** |
+
+The final model's mean absolute error is 47 million streams lower than the original's (95% interval: 22 to 72 million). Its R² in streams is 0.05 higher, but the interval of 0.00 to 0.09 almost reaches zero.
+
+The tuned random forest is slightly better on the main metric. The final model was not changed, because that would mean choosing with the test set.
+
+![Figure 3. Predicted against actual streams for the final model.](figures/course/08-test-predictions.png)
+
+### 7.3 Errors and importance
+
+The least-streamed quarter of test songs is predicted too high, by a factor of about 1.9 on average. The five largest errors are all of this kind.
+
+![Figure 4. Increase in test error when each family of features is shuffled.](figures/course/08-family-importance.png)
+
+Shuffling the playlist features raises the error by 0.30, compared with 0.09 for charts and 0.09 for song age and release. Audio features, key and mode have no measurable effect.
 
 ## 8. Discussion
 
-**Popularity explains popularity.** Playlist counts provide most of the signal. One of them alone gives an R² of 0.61 in cross-validation. The other features raise this to 0.75 with a linear model.
+**Popularity explains popularity.** Playlists and charts alone reach an R² of 0.73 in cross-validation. Without them, the other features reach 0.51, mostly because of song age. Audio features alone reach -0.07, which is no better than a constant guess.
 
-**Curves and combinations help.** The random forest can represent effects that a straight line cannot, such as a playlist effect that levels off. This may explain its lead.
+**Framing mattered.** Ridge regression is close to the original model in kind, but it was given the log target and better features. Its R² on the log scale is 0.78, compared with 0.10 for the original. The original was trained on raw streams, so a few huge hits dominated it.
 
-**Corrections do not always raise the score.** The corrected linear model scores slightly lower than the original on the same folds. Undoing each correction separately showed that only one makes a clear difference: the significance rule removes the Shazam feature. Keeping it raises the average R² from 0.753 to 0.773. Shazam has almost no correlation with streams by itself, but it helps in combination with other features. Testing features one at a time can miss this.
+**The original report was too optimistic.** The 2024 results could be reproduced exactly, including a validation R² of 0.84 and a test R² of 0.73 in streams. Over 200 random splits, the validation score averages 0.76. The higher number came from a lucky split. This is why every decision here rests on repeated cross-validation.
 
-**The leakage was mild.** The original feature selection used test songs, but the comparison shows no sign that this inflated its score.
+**P-values are a weak filter.** The original project removed features that were not significant on their own. Applied inside the folds, this rule always drops the Shazam feature, although it helps in combination with others.
 
 ## 9. Limitations
 
-- Playlist counts, charts and streams appear to come from the same period. The models cannot be used as forecasts, and they do not show what causes streams.
+- Playlist counts, charts and streams appear to come from the same period. The model cannot be used for forecasts, and it does not show what causes streams.
 - All songs were already popular, so the results do not apply to ordinary songs.
-- The data has visible errors and an undocumented origin.
-- The 25 folds share training songs and are not independent tests.
-- The corrected experiment uses the same songs as the original one, so it is not a fully independent check.
-- The neural network was tuned only briefly and would probably improve with a wider search.
+- The dataset's origin is undocumented, and it contains visible errors.
+- The 206 test songs come from 65 lead artists, so the intervals are wide.
+- Earlier versions of this project studied all songs, so the test set is not completely unseen.
 
 ## 10. Ethics
 
@@ -128,24 +123,22 @@ Spotify's Developer Terms prohibit training machine learning models on Spotify c
 ## 11. Future work
 
 - Predict later streams from dated information recorded earlier.
-- Measure what audio and release features can explain without popularity features.
-- Model the logarithm of streams, so that large hits have less influence.
-- Select features together instead of one at a time.
+- Collect ordinary songs, not only hits.
+- Study why some songs fall behind although they are on many playlists.
+- Test the pipeline on newer data with a clear licence.
 
 ## 12. Conclusion
 
-A linear regression written from scratch explains about three quarters of the variation in streams among popular songs, and a random forest explains about four fifths. Most of this comes from playlist counts. The review also shows why a single score needs context: the original validation result looked better than the model really was, and one automatic rule removed a useful feature.
-
-Code, settings and detailed reports are available at [github.com/default741/spotify-data-analysis](https://github.com/default741/spotify-data-analysis).
+Playlists, charts and song age explain about four fifths of the variation in log streams among popular songs. Sound, as measured here, explains almost none of it. A log target, better features, honest validation and a stronger model reduced the average error by about a quarter compared with the original project. The course, code and detailed reports are available at [github.com/default741/spotify-data-analysis](https://github.com/default741/spotify-data-analysis).
 
 ## References
 
 1. N. Elgiriyewithana. *Most Streamed Spotify Songs 2023*. Kaggle, 2023. [doi.org/10.34740/KAGGLE/DSV/6367938](https://doi.org/10.34740/KAGGLE/DSV/6367938)
 2. Spotify. *Web API reference: Get Track's Audio Features*. Accessed 28 December 2026. [developer.spotify.com](https://developer.spotify.com/documentation/web-api/reference/get-audio-features)
-3. A. E. Hoerl and R. W. Kennard. Ridge regression: biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 1970. [doi.org/10.1080/00401706.1970.10488634](https://doi.org/10.1080/00401706.1970.10488634)
-4. K. He, X. Zhang, S. Ren and J. Sun. Delving deep into rectifiers: surpassing human-level performance on ImageNet classification. *ICCV*, 2015. [doi.org/10.1109/ICCV.2015.123](https://doi.org/10.1109/ICCV.2015.123)
+3. F. Pedregosa et al. Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*, 12, 2011. [jmlr.org/papers/v12/pedregosa11a.html](https://jmlr.org/papers/v12/pedregosa11a.html)
+4. A. E. Hoerl and R. W. Kennard. Ridge regression: biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 1970. [doi.org/10.1080/00401706.1970.10488634](https://doi.org/10.1080/00401706.1970.10488634)
 5. L. Breiman. Random forests. *Machine Learning*, 45, 2001. [doi.org/10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
-6. C. R. Harris et al. Array programming with NumPy. *Nature*, 585, 2020. [doi.org/10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2)
-7. F. Pedregosa et al. Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*, 12, 2011. [jmlr.org/papers/v12/pedregosa11a.html](https://jmlr.org/papers/v12/pedregosa11a.html)
-8. S. Kaufman, S. Rosset, C. Perlich and O. Stitelman. Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), 2012. [doi.org/10.1145/2382577.2382579](https://doi.org/10.1145/2382577.2382579)
+6. J. H. Friedman. Greedy function approximation: a gradient boosting machine. *The Annals of Statistics*, 29(5), 2001. [doi.org/10.1214/aos/1013203451](https://doi.org/10.1214/aos/1013203451)
+7. C. R. Harris et al. Array programming with NumPy. *Nature*, 585, 2020. [doi.org/10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2)
+8. J. Bergstra and Y. Bengio. Random search for hyper-parameter optimization. *Journal of Machine Learning Research*, 13, 2012. [jmlr.org/papers/v13/bergstra12a.html](https://jmlr.org/papers/v13/bergstra12a.html)
 9. Spotify. *Spotify Developer Terms*. Last updated 8 December 2026. [developer.spotify.com/terms](https://developer.spotify.com/terms)

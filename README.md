@@ -1,39 +1,52 @@
 # What explains a song's stream count?
 
-This project predicts how many Spotify streams a popular song has, using its playlist and chart presence, release details and audio features. The models are written from scratch in NumPy.
+This project predicts how many Spotify streams a popular song has, using its playlist and chart presence, release details and audio features. It is also a free course: each stage of the work has a lesson and a notebook.
 
-It began as an assignment for CSCI 6364 Machine Learning, a graduate course at George Washington University, in March 2024. In 2026 the original results were reproduced, checked and extended with a corrected experiment.
+It began as an assignment for CSCI 6364 Machine Learning, a graduate course at George Washington University, in March 2024. It was later reproduced, corrected and rebuilt as a complete pipeline.
 
-![R² of each model on 25 held-out folds. The random forest leads with 0.81.](figures/corrected_model_comparison.png)
+![Average error of five models on 206 test songs. The final model has the lowest error, 151 million streams.](figures/course/08-test-scores.png)
+
+## Start here
+
+| You want to | Go to |
+|---|---|
+| Learn data science step by step | [Course](course/README.md) |
+| Read the full study | [Whitepaper](whitepaper.md) ([PDF](whitepaper.pdf)) |
+| See the story in 13 slides | [Slides](slides/spotify-streams.pptx) |
+| Look up a term | [Learning guide](docs/learning-guide.md) |
+| Study one topic in detail | [Reports](docs/reports/README.md) |
 
 ## Key results
 
-| Experiment | Model | R² |
-|---|---|---|
-| Original, single test set of 190 songs | Always predict the mean | -0.01 |
-| | Spotify playlist count only | 0.51 |
-| | **Linear regression from scratch** | **0.73** |
-| Corrected, mean of 25 test folds | Always predict the mean | 0.00 |
-| | Spotify playlist count only | 0.61 |
-| | Linear regression from scratch | 0.75 |
-| | **Random forest from scratch** | **0.81** |
+Tested once on 206 songs by lead artists that were kept out of training:
 
-R² is the share of the differences between songs that a model explains; 1 is perfect. The two experiments use different test songs, so compare models within an experiment, not across them.
+| Model | Average error (millions) | R² (log scale) | R² (streams) |
+|---|---|---|---|
+| Median predictor | 431 | 0.00 | -0.14 |
+| Original model from 2024, retrained | 198 | 0.10 | 0.81 |
+| Ridge regression, tuned | 180 | 0.78 | 0.74 |
+| Random forest, tuned | 162 | **0.82** | 0.82 |
+| **Gradient boosting, tuned (final)** | **151** | 0.81 | **0.85** |
 
-- **Playlists matter most.** Spotify playlist count alone has a correlation of 0.79 with streams. No audio feature goes beyond 0.11 in either direction.
-- **The split matters.** The original validation score of 0.84 was unusually lucky. Over 200 random splits, the average was 0.76.
-- **This is not a hit predictor.** Playlist counts and streams appear to be snapshots from the same period, so the model describes popularity that already exists.
+R² is the share of the differences between songs that a model explains; 1 is perfect. The final model was chosen by cross-validation, before the test set was opened.
+
+- **Playlists matter most.** Shuffling them hurts the final model more than three times as much as shuffling any other group of features.
+- **Sound explains almost nothing.** Audio features alone do no better than a constant guess.
+- **The average error is 24% lower than the original's.** The 95% interval of the difference is 22 to 72 million streams.
+- **This is not a hit predictor.** Playlist counts and streams appear to come from the same period, so the model describes popularity that already exists.
 
 ## Data
 
-The [Most Streamed Spotify Songs 2023](https://www.kaggle.com/datasets/nelgiriyewithana/top-spotify-songs-2023) dataset has 953 songs and 24 columns. One row has no valid stream count, which leaves 952 songs. The file is not included here because its licence is unclear.
+The [Most Streamed Spotify Songs 2023](https://www.kaggle.com/datasets/nelgiriyewithana/top-spotify-songs-2023) dataset has 953 songs and 24 columns; 947 songs remain after cleaning. The file is not included here because its licence is unclear.
 
 ## Approach
 
-1. Clean the data and build features from playlists, charts, release details, key and audio.
-2. Reproduce the original model: linear regression trained by gradient descent with an L2 penalty.
-3. Compare it with simple baselines and measure how much its score depends on the random split.
-4. Fix the flaws that were found, then compare linear regression, a neural network and a random forest on the same folds.
+1. Clean the data and lock away a test set, keeping songs by one lead artist together.
+2. Explore the training songs and turn the findings into features.
+3. Fill, encode and scale the data inside pipelines, so that nothing leaks from held-out songs.
+4. Compare six models on the same 15 cross-validation folds.
+5. Tune the best three and check the tuning with nested cross-validation.
+6. Open the test set once, measure uncertainty and study the errors.
 
 ## Setup
 
@@ -49,46 +62,52 @@ uv run spotify-streams download
 ## Usage
 
 ```bash
-uv run spotify-streams all    # recompute every result and figure
-uv run pytest                 # run the tests
+uv run spotify-streams course   # run the whole course pipeline (a few minutes)
+uv run spotify-streams all      # recompute the 2024 results and their corrected version
+uv run pytest                   # run the tests
 ```
 
-Single steps are also available: `quality`, `original`, `corrected` and `figures`. Settings are in `configs/`. To open the notebooks, run `uv run --with jupyterlab jupyter lab`.
+To work through the notebooks, run `uv run --with jupyterlab jupyter lab course/notebooks` and open them in order. Settings are in `configs/`.
+
+To rebuild the shared files:
+
+```bash
+uv run python scripts/run_notebooks.py   # execute every notebook
+uv run python scripts/build_pdf.py       # whitepaper.pdf (needs Edge or Chrome)
+uv run python scripts/build_site.py      # web pages in site/
+cd slides && npm install && npm run build   # slides (needs Node.js)
+```
 
 ## Project structure
 
 ```
-configs/                 settings for both experiments
+course/                  lessons, notebooks and change log
+configs/                 settings for every experiment
 data/                    download instructions; the CSV goes here
 docs/                    reports and learning guide
 figures/                 charts created by the code
-notebooks/               exploration and results
+notebooks/               the original and corrected experiments
 results/                 saved scores as JSON
-scripts/build_pdf.py     builds whitepaper.pdf from whitepaper.md
+scripts/                 build the notebooks, PDF and website
+site/                    web-ready pages, open site/index.html
+slides/                  slide deck and its source
 src/spotify_streams/     data, features, models, experiments and charts
 tests/                   automated tests
 ```
 
-## Documents
-
-- [Whitepaper](whitepaper.md) ([PDF](whitepaper.pdf)): the full study
-- [Reports](docs/reports/README.md): one short report per topic
-- [Learning guide](docs/learning-guide.md): the terms used here, from basic to advanced
-- [Dataset instructions](data/README.md)
-
 ## Limitations
 
-- The dataset covers only songs that were already popular, so the results say nothing about ordinary songs.
-- The dataset does not explain how it was collected, and it contains errors.
-- Predictions are rough. The original model's average error is about 185 million streams, while the median song has 291 million.
-- Spotify restricts machine learning on its content. Read [licensing](docs/reports/01-data-and-licensing.md#licensing-and-terms) before reusing this work.
+- The dataset covers only songs that were already popular, and its collection method is unknown.
+- The least-streamed songs are predicted too high, by a factor of about 1.9 on average.
+- Earlier versions of this project studied all songs, so the test set is not completely unseen.
+- Spotify restricts machine learning on its content. Read the [licensing notes](docs/reports/01-data-and-licensing.md#licensing-and-terms) before reusing this work.
 
 ## Credits
 
 - **Author:** Abde Manaaf Ghadiali, who completed the course project individually
 - **Dataset:** Nidula Elgiriyewithana, on Kaggle
-- **Libraries:** NumPy, pandas, SciPy, scikit-learn, Matplotlib and joblib. scikit-learn is used for baselines and to test the from-scratch models.
-- **2026 revision:** restructured, tested and documented with the help of Claude Code.
+- **Libraries:** scikit-learn, NumPy, pandas, SciPy, Matplotlib and joblib
+- **2026 revision:** restructured, extended, tested and documented with the help of Claude Code
 
 ## Licence
 

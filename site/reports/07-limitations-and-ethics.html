@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Limitations and ethics</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="7-limitations-and-ethics">7. Limitations and ethics</h1>
+<h2 id="what-the-results-do-not-show">What the results do not show</h2>
+<ul>
+<li><strong>They do not predict future hits.</strong> Playlist and chart counts appear to describe the same period as the streams. A real forecast would need values recorded before the streams happened.</li>
+<li><strong>They do not show causes.</strong> Playlists may bring streams, but popular songs also get added to more playlists. The data cannot separate the two.</li>
+<li><strong>They do not cover ordinary songs.</strong> Every song in the dataset was already popular.</li>
+<li><strong>They may not hold today.</strong> The data is a snapshot from 2023.</li>
+</ul>
+<h2 id="weak-points">Weak points</h2>
+<ul>
+<li><strong>Unknown origin.</strong> The dataset does not document its collection method, and it contains visible errors. Others may be hidden.</li>
+<li><strong>Small sample.</strong> The course's 206 test songs come from 65 lead artists, so its confidence intervals are wide. One random split can move a score a lot.</li>
+<li><strong>Weak on smaller songs.</strong> The final model predicts the least-streamed quarter of test songs too high, by a factor of about 1.9 on average.</li>
+<li><strong>Related songs.</strong> The course keeps each lead artist's songs together, but 61% of test songs still share some artist with training through collaborations. The original and corrected experiments keep only copies of a song together, or nothing.</li>
+<li><strong>Same data, second look.</strong> Earlier versions of this project studied all songs. The course's plan was fixed in advance, but its test set is not completely unseen.</li>
+<li><strong>Limited tuning.</strong> Each tuned model received 60 random settings. A wider search might improve them slightly.</li>
+</ul>
+<h2 id="ethics">Ethics</h2>
+<ul>
+<li><strong>Fairness.</strong> Streams reflect marketing, language, region and platform decisions as well as listener taste. Using such a model to choose which artists to support would favour those who are already successful.</li>
+<li><strong>Privacy.</strong> The dataset has no listener information. It names artists, but only with public facts about their songs.</li>
+<li><strong>Permission.</strong> The dataset licence and Spotify's rules leave open questions, described in the <a href="01-data-and-licensing.html#licensing-and-terms">data report</a>.</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<ol>
+<li>Collect dated data from a source with clear permission, and predict later streams from earlier information.</li>
+<li>Include ordinary songs, not only hits.</li>
+<li>Study why some songs on many playlists have few streams.</li>
+<li>Separate collaborating artists more strictly, if more data allows it.</li>
+</ol>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

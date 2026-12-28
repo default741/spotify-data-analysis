@@ -2347,10 +2347,14 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "beautifulsoup4" },
     { name = "black" },
     { name = "ipykernel" },
     { name = "markdown" },
+    { name = "nbclient" },
     { name = "nbconvert" },
+    { name = "nbformat" },
+    { name = "pygments" },
     { name = "pypdf" },
     { name = "pytest" },
     { name = "ruff" },
@@ -2368,10 +2372,14 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "beautifulsoup4", specifier = ">=4.12" },
     { name = "black", specifier = ">=24" },
     { name = "ipykernel", specifier = ">=6" },
     { name = "markdown", specifier = ">=3.6" },
+    { name = "nbclient", specifier = ">=0.10" },
     { name = "nbconvert", specifier = ">=7" },
+    { name = "nbformat", specifier = ">=5" },
+    { name = "pygments", specifier = ">=2.17" },
     { name = "pypdf", specifier = ">=5" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.5" },

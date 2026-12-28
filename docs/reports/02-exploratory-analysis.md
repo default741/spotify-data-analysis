@@ -1,5 +1,7 @@
 # 2. Exploratory analysis
 
+> This report describes all 952 songs, as the original project did. The course repeats the analysis with **training songs only**, on a log scale and with rank correlations. Its findings agree: playlists lead, age matters and audio adds little. See the [EDA lesson](../../course/lessons/03-eda.md).
+
 The [exploration notebook](../../notebooks/01-exploration.ipynb) contains the code behind this report.
 
 ## The target is very uneven

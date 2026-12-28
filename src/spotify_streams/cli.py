@@ -10,7 +10,7 @@ from spotify_streams import data, quality
 from spotify_streams.config import load_config
 from spotify_streams.experiments import corrected, original
 
-COMMANDS = ("download", "quality", "original", "corrected", "figures", "all")
+COMMANDS = ("download", "quality", "original", "corrected", "figures", "all", "course")
 
 
 def _save(results: dict[str, Any], path: Path) -> None:
@@ -33,6 +33,15 @@ def _run(command: str, root: Path, jobs: int) -> None:
     if command == "download":
         return
 
+    if command == "course":
+        from spotify_streams.pipeline import charts, stages
+
+        course = stages.prepare(root)
+        stages.run_all(course)
+        for path in charts.save_all(course, root / "figures" / "course"):
+            print(f"Wrote {path}")
+        return
+
     raw = data.load_raw(csv_path)
     if command in ("quality", "all"):
         _save(quality.summarise(raw), results / "quality.json")
@@ -45,7 +54,7 @@ def _run(command: str, root: Path, jobs: int) -> None:
         _save(scores, results / "corrected.json")
         for name, values in scores["mean"].items():
             print(f"{name:28s} mean R-squared {values['r2']:.3f}")
-    if command in ("figures", "all"):
+    if command in ("figures", "all", "course"):
         from spotify_streams import visualization
 
         for path in visualization.save_all(raw, results, root / "figures"):

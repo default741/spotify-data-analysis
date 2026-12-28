@@ -7,6 +7,30 @@
 
 The assignment reported errors on a 0 to 1 scale. They are also given in streams here, because that is easier to understand.
 
+## Course pipeline
+
+These are the current results. The final model was chosen by cross-validation and tested once on 206 songs by held-out lead artists.
+
+| Model | RMSE (log10) | R² (log) | MAE (millions) | R² (streams) |
+|---|---|---|---|---|
+| Median predictor | 0.528 | 0.00 | 431 | -0.14 |
+| Original model, retrained | 0.501 | 0.10 | 198 | 0.81 |
+| Ridge regression, tuned | 0.250 | 0.78 | 180 | 0.74 |
+| Random forest, tuned | 0.225 | 0.82 | 162 | 0.82 |
+| **Gradient boosting, tuned (final)** | 0.232 | 0.81 | 151 | 0.85 |
+
+The [results lesson](../../course/lessons/08-results.md) covers uncertainty, errors and feature importance. The rest of this report documents the earlier experiments.
+
+### Cross-validation settings
+
+| Question | Answer |
+|---|---|
+| Folds | 5, repeated 3 times with new folds |
+| Grouping | Lead artist |
+| Used for | Features, preprocessing, model choice and tuning |
+| Extra check | Nested cross-validation for the final model: 0.194, compared with 0.192 without nesting |
+| Effect of grouping | Without it, the random forest's error looks like 0.189 instead of 0.197 |
+
 ## Original experiment
 
 The 952 songs were split into 610 for training, 152 for validation and 190 for testing. After validation, the final model was trained on training and validation songs together.

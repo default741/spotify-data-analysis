@@ -69,8 +69,8 @@ def test_no_lead_artist_is_on_both_sides(songs):
 
 
 def test_preprocessing_learns_from_training_rows_only():
-    train = pd.DataFrame({"bpm": [1.0, 3.0, np.nan], "key": ["A", None, "B"]})
-    test = pd.DataFrame({"bpm": [np.nan, 1000.0], "key": ["C", None]})
+    train = pd.DataFrame({"bpm": [1.0, 3.0, np.nan], "key": ["A", np.nan, "B"]})
+    test = pd.DataFrame({"bpm": [np.nan, 1000.0], "key": ["C", np.nan]})
     steps = make_preprocessor(["bpm", "key"], scale=False).fit(train)
     result = steps.transform(test)
     assert result["bpm"].tolist() == [2.0, 1000.0]

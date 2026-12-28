@@ -36,3 +36,19 @@ The original report removed features whose correlation with streams was not sign
 The corrected experiment applies the same rule, p < 0.05, to the training songs of each fold. Key and mode are always kept, as before. The choices are stable: most features were selected in all 25 folds, danceability in 23, valence in 2 and liveness in 1. Tempo and Shazam were never selected.
 
 Leaving out Shazam turned out to be a mistake of the rule itself. The [evaluation report](05-evaluation.md#why-the-corrected-linear-model-scores-lower) explains why.
+
+## Course pipeline
+
+The course judges features by their effect on the cross-validated error instead of p-values. Each group was added to the raw columns and tested with ridge regression and a random forest.
+
+| Group | Change in error, ridge | Change in error, forest | Kept |
+|---|---|---|---|
+| Song age | -0.080 | -0.010 | Yes |
+| Log of playlist counts | -0.076 | 0.000 | Yes |
+| Playlist mix | -0.030 | +0.001 | Yes |
+| Number of charts entered | -0.002 | -0.001 | Yes |
+| Release timing | +0.001 | 0.000 | No |
+| Collaboration | +0.001 | 0.000 | No |
+| Mood (valence × energy) | +0.001 | 0.000 | No |
+
+The table shows the change in RMSE on log10 streams; negative is better. The [feature engineering](../../course/lessons/04-feature-engineering.md) and [preprocessing](../../course/lessons/05-preprocessing.md) lessons explain the method.

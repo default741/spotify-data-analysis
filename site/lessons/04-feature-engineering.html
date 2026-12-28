@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Feature engineering</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="../reports/index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="4-feature-engineering">4. Feature engineering</h1>
+<p><strong>Notebook:</strong> <a href="../notebooks/04-features.html">04-features.ipynb</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this lesson you can:</p>
+<ul>
+<li>turn findings into new features</li>
+<li>test whether a feature adds information</li>
+<li>accept when an idea does not work</li>
+</ul>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Feature engineering:</strong> creating useful inputs from existing columns.</li>
+<li><strong>Linear model:</strong> adds up weighted features. It needs help to see curves.</li>
+<li><strong>Tree model:</strong> asks a series of yes-or-no questions. It can find curves itself.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-turn-findings-into-ideas">1. Turn findings into ideas</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Features</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log of playlist counts</td>
+<td>three logs</td>
+<td>Straighten the link seen in stage 3</td>
+</tr>
+<tr>
+<td>Song age</td>
+<td>log of days since release</td>
+<td>Older songs had more time</td>
+</tr>
+<tr>
+<td>Playlist mix</td>
+<td>share of Apple Music and Deezer</td>
+<td>Where a song is popular may matter</td>
+</tr>
+<tr>
+<td>Number of charts entered</td>
+<td>0 to 4</td>
+<td>Being in several charts shows broad appeal</td>
+</tr>
+<tr>
+<td>Collaboration</td>
+<td>more than one artist</td>
+<td>Several fan bases</td>
+</tr>
+<tr>
+<td>Release timing</td>
+<td>Friday release, month</td>
+<td>Friday is a common release day</td>
+</tr>
+<tr>
+<td>Mood</td>
+<td>valence × energy</td>
+<td>Happy and energetic together</td>
+</tr>
+</tbody>
+</table></div>
+<p>The date of the snapshot is unknown, so age is measured up to the dataset's publication on 26 August 2023. A different date would shift all ages but keep their order.</p>
+<h3 id="2-keep-each-row-separate">2. Keep each row separate</h3>
+<p>Each new value uses only its own row. A feature such as "average streams of this artist" would be dangerous, because it contains the target of other songs and can leak it.</p>
+<h3 id="3-test-every-group">3. Test every group</h3>
+<p>We add one group at a time to the raw features and compare the cross-validated error on the same 15 folds.</p>
+<p><img alt="Reduction in error for each feature group, for ridge regression and random forest." src="../figures/course/04-feature-gains.png"/></p>
+<ul>
+<li><strong>Song age</strong> helps both models. The random forest improved in 14 of 15 folds.</li>
+<li><strong>Logs</strong> and <strong>playlist mix</strong> help ridge regression a lot and the random forest hardly at all.</li>
+<li><strong>Number of charts</strong> helps slightly.</li>
+<li><strong>Collaboration, release timing and mood</strong> do not help. We drop them.</li>
+</ul>
+<p>The rule was fixed in advance: keep a group if it lowers the average error of the two models by at least 0.001.</p>
+<h3 id="4-see-what-each-kind-of-information-explains">4. See what each kind of information explains</h3>
+<p><img alt="R² of a random forest with different kinds of features." src="../figures/course/04-feature-scenarios.png"/></p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Features</th>
+<th>R² (random forest, log scale)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All kept features</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>Playlists and charts only</td>
+<td>0.73</td>
+</tr>
+<tr>
+<td>Without playlists and charts</td>
+<td>0.51</td>
+</tr>
+<tr>
+<td>Audio, key and mode only</td>
+<td>-0.07</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sound alone is no better than a constant guess. Without playlists and charts, the model still explains about half of the variation, mostly because of song age.</p>
+<h2 id="why-we-did-it-this-way">Why we did it this way</h2>
+<ul>
+<li><strong>Two test models.</strong> A feature can help one kind of model and be useless for another.</li>
+<li><strong>Error instead of p-values.</strong> We care about better predictions on new songs, so we measure exactly that.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Building features from the target, or from other rows' targets.</li>
+<li>Keeping a feature because it sounds clever.</li>
+<li>Testing a feature on the same songs used for training.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>The best features came from questions in the EDA.</li>
+<li>Simple features (age and logs) beat clever ones (mood).</li>
+<li>Reporting ideas that failed saves others time.</li>
+</ul>
+<h2 id="practice-questions">Practice questions</h2>
+<ol>
+<li>Why does taking the log of playlist counts not help the random forest?</li>
+<li>Why is "average streams of the artist's other songs" risky?</li>
+<li>How could you test whether the assumed snapshot date matters?</li>
+</ol>
+<details>
+<summary>Suggested answers</summary>
+<ol>
+<li>A tree only asks whether a value is above or below a limit. The log keeps the order, so the same questions are possible.</li>
+<li>It is built from the target. If the other songs are in the test set, their answers leak into training. For new artists the value would not exist at all.</li>
+<li>Change <code>reference_date</code> in <code>configs/course.toml</code>, run the stage again and compare the errors.</li>
+</ol>
+</details>
+<p><strong>Previous:</strong> <a href="03-eda.html">3. Exploratory data analysis</a> · <strong>Next:</strong> <a href="05-preprocessing.html">5. Preprocessing and feature selection</a></p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

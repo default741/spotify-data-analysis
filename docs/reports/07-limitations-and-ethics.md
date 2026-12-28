@@ -10,11 +10,11 @@
 ## Weak points
 
 - **Unknown origin.** The dataset does not document its collection method, and it contains visible errors. Others may be hidden.
-- **Small sample.** With 190 test songs, one random split can move the score a lot.
-- **Uneven target.** Large hits dominate squared error. Modelling the logarithm of streams would treat songs more equally, but would answer a slightly different question.
-- **Related songs.** Different songs by one artist can be in both training and test data. Only copies of the same song are kept together.
-- **Same data, second look.** The corrected experiment was designed after the original data had been studied. Its settings were fixed in advance, but it is not a fully independent test.
-- **Limited tuning.** Only the neural network's settings were searched, and only briefly.
+- **Small sample.** The course's 206 test songs come from 65 lead artists, so its confidence intervals are wide. One random split can move a score a lot.
+- **Weak on smaller songs.** The final model predicts the least-streamed quarter of test songs too high, by a factor of about 1.9 on average.
+- **Related songs.** The course keeps each lead artist's songs together, but 61% of test songs still share some artist with training through collaborations. The original and corrected experiments keep only copies of a song together, or nothing.
+- **Same data, second look.** Earlier versions of this project studied all songs. The course's plan was fixed in advance, but its test set is not completely unseen.
+- **Limited tuning.** Each tuned model received 60 random settings. A wider search might improve them slightly.
 
 ## Ethics
 
@@ -25,7 +25,6 @@
 ## Next steps
 
 1. Collect dated data from a source with clear permission, and predict later streams from earlier information.
-2. Compare models with and without popularity features, to see what audio and release details can explain alone.
-3. Model the logarithm of streams.
-4. Choose features together instead of one at a time.
-5. Keep all songs of an artist on the same side of each split.
+2. Include ordinary songs, not only hits.
+3. Study why some songs on many playlists have few streams.
+4. Separate collaborating artists more strictly, if more data allows it.

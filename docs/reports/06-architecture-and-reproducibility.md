@@ -19,8 +19,13 @@ download → load and check → clean → build features → run experiment → 
 | `experiments/` | One file each for the original and corrected experiment |
 | `visualization.py` | All figures |
 | `cli.py` | The `spotify-streams` command |
+| `pipeline/` | The course pipeline: cleaning, splitting, features, preprocessing, models, evaluation, stages and charts |
 
 The original and corrected experiments are separate files on purpose. Improving one cannot change the results of the other.
+
+### Course pipeline
+
+Each lesson has a matching function in `pipeline/stages.py`, such as `run_baselines`. The notebooks and the command `uv run spotify-streams course` call the same functions, so they give the same results. Each stage saves its results in `results/course/`, and later stages, charts and slides read them.
 
 ## How results are repeated
 

@@ -25,10 +25,14 @@ spotify-streams = "spotify_streams.cli:main"
 
 [dependency-groups]
 dev = [
+    "beautifulsoup4>=4.12",
     "black>=24",
     "ipykernel>=6",
     "markdown>=3.6",
+    "nbclient>=0.10",
     "nbconvert>=7",
+    "nbformat>=5",
+    "pygments>=2.17",
     "pypdf>=5",
     "pytest>=8",
     "ruff>=0.5",

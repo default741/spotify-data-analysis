@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Evaluation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="5-evaluation">5. Evaluation</h1>
+<h2 id="metrics">Metrics</h2>
+<ul>
+<li><strong>R²</strong> is the share of the variation in streams that the model explains. 1 is perfect and 0 is no better than the mean.</li>
+<li><strong>RMSE</strong> and <strong>MAE</strong> are typical error sizes. RMSE gives large errors more weight.</li>
+</ul>
+<p>The assignment reported errors on a 0 to 1 scale. They are also given in streams here, because that is easier to understand.</p>
+<h2 id="course-pipeline">Course pipeline</h2>
+<p>These are the current results. The final model was chosen by cross-validation and tested once on 206 songs by held-out lead artists.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>RMSE (log10)</th>
+<th>R² (log)</th>
+<th>MAE (millions)</th>
+<th>R² (streams)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median predictor</td>
+<td>0.528</td>
+<td>0.00</td>
+<td>431</td>
+<td>-0.14</td>
+</tr>
+<tr>
+<td>Original model, retrained</td>
+<td>0.501</td>
+<td>0.10</td>
+<td>198</td>
+<td>0.81</td>
+</tr>
+<tr>
+<td>Ridge regression, tuned</td>
+<td>0.250</td>
+<td>0.78</td>
+<td>180</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>Random forest, tuned</td>
+<td>0.225</td>
+<td>0.82</td>
+<td>162</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td><strong>Gradient boosting, tuned (final)</strong></td>
+<td>0.232</td>
+<td>0.81</td>
+<td>151</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../lessons/08-results.html">results lesson</a> covers uncertainty, errors and feature importance. The rest of this report documents the earlier experiments.</p>
+<h3 id="cross-validation-settings">Cross-validation settings</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Folds</td>
+<td>5, repeated 3 times with new folds</td>
+</tr>
+<tr>
+<td>Grouping</td>
+<td>Lead artist</td>
+</tr>
+<tr>
+<td>Used for</td>
+<td>Features, preprocessing, model choice and tuning</td>
+</tr>
+<tr>
+<td>Extra check</td>
+<td>Nested cross-validation for the final model: 0.194, compared with 0.192 without nesting</td>
+</tr>
+<tr>
+<td>Effect of grouping</td>
+<td>Without it, the random forest's error looks like 0.189 instead of 0.197</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="original-experiment">Original experiment</h2>
+<p>The 952 songs were split into 610 for training, 152 for validation and 190 for testing. After validation, the final model was trained on training and validation songs together.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>R²</th>
+<th>MSE</th>
+<th>RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training (610 songs)</td>
+<td>0.7815</td>
+<td>0.00533</td>
+<td>0.0730</td>
+</tr>
+<tr>
+<td>Validation (152)</td>
+<td>0.8417</td>
+<td>0.00567</td>
+<td>0.0753</td>
+</tr>
+<tr>
+<td>Final training (762)</td>
+<td>0.8006</td>
+<td>0.00533</td>
+<td>0.0730</td>
+</tr>
+<tr>
+<td>Cross-validation (762)</td>
+<td>0.7788</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Test (190)</strong></td>
+<td><strong>0.7313</strong></td>
+<td><strong>0.00521</strong></td>
+<td><strong>0.0722</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>All of these match the notebook from 2024 to every digit it printed. On the test set, the RMSE equals 257 million streams and the MAE 185 million.</p>
+<p><img alt="Predicted against actual streams for the 190 test songs." src="../figures/original_test_predictions.png"/></p>
+<p>The model predicts negative streams for 9 songs, which is impossible, and it tends to underestimate the largest hits.</p>
+<h3 id="comparison-with-baselines">Comparison with baselines</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>R² on the same test set</th>
+<th>Mean R² over 200 random splits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td>-0.01</td>
+<td>-0.01</td>
+</tr>
+<tr>
+<td>Spotify playlists only</td>
+<td>0.51</td>
+<td>0.61</td>
+</tr>
+<tr>
+<td>Linear regression from scratch</td>
+<td>0.73</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td>scikit-learn ridge</td>
+<td>0.73</td>
+<td>0.77</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model beat the playlist baseline on all 200 splits and performs like the library version.</p>
+<h3 id="how-much-luck-was-involved">How much luck was involved?</h3>
+<p><img alt="Range of scores over 200 random splits compared with the submitted scores." src="../figures/original_split_variation.png"/></p>
+<p>Across the 200 splits, the test score has a standard deviation of 0.04. The submitted test score of 0.73 is a little below average. The validation score of 0.84 is above the middle 90% of results, so it should not be used as the headline.</p>
+<h3 id="corrections-to-the-original-report">Corrections to the original report</h3>
+<ul>
+<li>It listed the training score of the final model (0.80) beside the validation score of the earlier model (0.84). The matching training score is 0.78.</li>
+<li>It reported very little overfitting because the errors were similar. That is reasonable, but it did not mention that R² fell from 0.84 to 0.73. Much of that drop is due to the lucky validation split.</li>
+<li>The notebook labels the final test scores "Validation Data".</li>
+</ul>
+<p><img alt="Training and validation R² for growing training sets." src="../figures/original_learning_curve.png"/></p>
+<p>The learning curve levels off after about 370 songs. More songs of the same kind would probably not help this model much.</p>
+<h2 id="corrected-experiment">Corrected experiment</h2>
+<p>The corrected experiment uses 951 songs and five-fold cross-validation, repeated five times. Every model is tested on the same 25 folds, copies of a song stay together, and all preparation uses training songs only. Negative predictions are set to 0, except for the original model.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Mean R²</th>
+<th>SD</th>
+<th>RMSE (millions)</th>
+<th>MAE (millions)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td>0.00</td>
+<td>0.01</td>
+<td>565</td>
+<td>416</td>
+</tr>
+<tr>
+<td>Spotify playlists only</td>
+<td>0.61</td>
+<td>0.07</td>
+<td>350</td>
+<td>228</td>
+</tr>
+<tr>
+<td>Neural network</td>
+<td>0.70</td>
+<td>0.06</td>
+<td>306</td>
+<td>210</td>
+</tr>
+<tr>
+<td>Linear regression, corrected</td>
+<td>0.75</td>
+<td>0.04</td>
+<td>278</td>
+<td>191</td>
+</tr>
+<tr>
+<td>Linear regression, original</td>
+<td>0.77</td>
+<td>0.04</td>
+<td>271</td>
+<td>185</td>
+</tr>
+<tr>
+<td><strong>Random forest</strong></td>
+<td><strong>0.81</strong></td>
+<td><strong>0.04</strong></td>
+<td><strong>241</strong></td>
+<td><strong>156</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="R² of each model on every fold." src="../figures/corrected_model_comparison.png"/></p>
+<p>The random forest beat the corrected linear model on 23 of 25 folds. The folds share training songs, so these are not 25 independent tests.</p>
+<p>The neural network chose the highest learning rate and the longest training allowed in 23 of 25 folds. It would probably improve with a wider search.</p>
+<h3 id="why-the-corrected-linear-model-scores-lower">Why the corrected linear model scores lower</h3>
+<p>The original linear model beat the corrected one on 24 of 25 folds. To find out why, each correction was undone separately:</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Variant of the corrected model</th>
+<th>Mean R²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corrected</td>
+<td>0.753</td>
+</tr>
+<tr>
+<td>Shazam feature kept</td>
+<td><strong>0.773</strong></td>
+</tr>
+<tr>
+<td>Playlist total kept</td>
+<td>0.752</td>
+</tr>
+<tr>
+<td>Missing keys imputed</td>
+<td>0.753</td>
+</tr>
+<tr>
+<td>Intercept penalised</td>
+<td>0.753</td>
+</tr>
+<tr>
+<td>Negative predictions allowed</td>
+<td>0.748</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only Shazam makes a clear difference. On its own it has almost no correlation with streams, so the p-value rule removes it. Together with the other chart features it does help. Testing features one at a time can miss this.</p>
+<p>Shazam was not added back to the main corrected model, because that choice would be based on the test folds.</p>
+<p>The comparison gives no sign that the original leakage inflated the results.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

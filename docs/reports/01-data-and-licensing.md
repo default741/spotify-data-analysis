@@ -21,7 +21,7 @@ The file has 953 rows and 24 columns. Each row is one song.
 
 ## Quality problems
 
-| Problem | Extent | Handling |
+| Problem | Extent | Handling in the original and corrected experiments |
 |---|---|---|
 | Stream count replaced by text | 1 song | Removed, leaving 952 songs |
 | Numbers with commas, such as "1,281" | Deezer playlists and Shazam charts | Commas removed |
@@ -30,6 +30,14 @@ The file has 953 rows and 24 columns. Each row is one song.
 | Stream count of 2,762 | 1 song ("Que Vuelvas") | Kept in the original experiment, removed in the corrected one. The next lowest count is 1,365,184. |
 | Song listed twice | 4 songs | Kept, but never split between training and test data in the corrected experiment |
 | Garbled characters in names | 91 rows | Left alone, because names are not used as features |
+
+### Changes in the course pipeline
+
+- **Blank Shazam values** are no longer read as 0. Songs with a blank are on a median of about 10,200 Spotify playlists, and songs with a recorded 0 on about 1,500. The blank more likely means "not recorded".
+- **Repeated songs** are reduced to the entry on more playlists.
+- **The song with 2,762 streams** is removed.
+
+This leaves 947 songs. In addition, 64 songs are dated 1 January, which may be a placeholder. They were kept. The [cleaning lesson](../../course/lessons/02-cleaning.md) shows every step.
 
 ### The missing keys are probably C
 

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Architecture and reproducibility</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="6-architecture-and-reproducibility">6. Architecture and reproducibility</h1>
+<h2 id="from-notebook-to-package">From notebook to package</h2>
+<p>The assignment was one long notebook. Its reusable parts are now a small Python package, and the notebooks only present results.</p>
+<div class="codehilite"><pre><span></span><code>download → load and check → clean → build features → run experiment → save JSON → draw figures
+</code></pre></div>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Module in <code>src/spotify_streams/</code></th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.py</code></td>
+<td>Download, checksum, loading and cleaning</td>
+</tr>
+<tr>
+<td><code>quality.py</code></td>
+<td>Dataset summary quoted in the documents</td>
+</tr>
+<tr>
+<td><code>features.py</code></td>
+<td>Features for both experiments, scaling and selection</td>
+</tr>
+<tr>
+<td><code>splitting.py</code></td>
+<td>Hold-out, k-fold and grouped splits</td>
+</tr>
+<tr>
+<td><code>models/</code></td>
+<td>Linear regression, neural network, trees and forest</td>
+</tr>
+<tr>
+<td><code>metrics.py</code></td>
+<td>R², MSE, RMSE and MAE</td>
+</tr>
+<tr>
+<td><code>experiments/</code></td>
+<td>One file each for the original and corrected experiment</td>
+</tr>
+<tr>
+<td><code>visualization.py</code></td>
+<td>All figures</td>
+</tr>
+<tr>
+<td><code>cli.py</code></td>
+<td>The <code>spotify-streams</code> command</td>
+</tr>
+<tr>
+<td><code>pipeline/</code></td>
+<td>The course pipeline: cleaning, splitting, features, preprocessing, models, evaluation, stages and charts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original and corrected experiments are separate files on purpose. Improving one cannot change the results of the other.</p>
+<h3 id="course-pipeline">Course pipeline</h3>
+<p>Each lesson has a matching function in <code>pipeline/stages.py</code>, such as <code>run_baselines</code>. The notebooks and the command <code>uv run spotify-streams course</code> call the same functions, so they give the same results. Each stage saves its results in <code>results/course/</code>, and later stages, charts and slides read them.</p>
+<h2 id="how-results-are-repeated">How results are repeated</h2>
+<ul>
+<li><strong>Data:</strong> the code refuses a file whose checksum differs from the version studied here.</li>
+<li><strong>Packages:</strong> <code>uv.lock</code> fixes the version of every package.</li>
+<li><strong>Randomness:</strong> each experiment starts from a seed in its configuration file. No global random state is used.</li>
+<li><strong>Order:</strong> the original experiment shares one random generator across its steps, in the order of the notebook. This is what makes the scores match exactly.</li>
+<li><strong>Results:</strong> scores are saved in <code>results/</code>, and figures are drawn from them.</li>
+</ul>
+<p>Very small differences in the last decimals are possible on other processors or package versions.</p>
+<h2 id="tests">Tests</h2>
+<p>The tests cover cleaning, features, splits, metrics, models and the command line. The most important ones compare:</p>
+<ul>
+<li>the original scores with the numbers printed in 2024</li>
+<li>the models and metrics with scikit-learn</li>
+<li>the neural network's gradients with numerical estimates</li>
+</ul>
+<p>Most tests use invented songs. The two that need the real dataset are skipped if it has not been downloaded.</p>
+<p>Code style is checked with Black and Ruff:</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>black<span class="w"> </span>--check<span class="w"> </span>src<span class="w"> </span>tests<span class="w"> </span>scripts
+uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>.
+</code></pre></div>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

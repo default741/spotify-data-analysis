@@ -12,4 +12,10 @@ Each report covers one part of the project. Start with the [whitepaper](../../wh
 | [6. Architecture and reproducibility](06-architecture-and-reproducibility.md) | How is the code organised, and how are results repeated? |
 | [7. Limitations and ethics](07-limitations-and-ethics.md) | What should not be concluded from this work? |
 
-**Two experiments appear throughout.** The *original* experiment reproduces the March 2024 assignment, flaws included. The *corrected* experiment was added in 2026 and fixes them.
+**Three stages of the project appear in these reports:**
+
+- The **original** experiment reproduces the March 2024 assignment, flaws included.
+- The **corrected** experiment fixes those flaws but keeps the original question and models.
+- The **course pipeline** starts again with a log target, a new test set and six models. Its results are the current ones, and the [course](../../course/README.md) explains every step.
+
+Scores from different stages use different test songs or scales, so compare models only within a stage.

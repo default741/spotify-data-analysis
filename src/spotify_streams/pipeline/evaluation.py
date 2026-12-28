@@ -69,7 +69,7 @@ def cross_validate(
         One row per estimator and fold.
     """
     tasks = [(name, number) for name in estimators for number in range(len(folds))]
-    scores = Parallel(n_jobs=jobs)(
+    scores = Parallel(n_jobs=jobs, max_nbytes=None)(
         delayed(_score_fold)(estimators[name], features, target, folds[number])
         for name, number in tasks
     )
