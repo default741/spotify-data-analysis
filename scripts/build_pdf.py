@@ -36,7 +36,7 @@ table { border-collapse: collapse; margin: 6pt 0 12pt; width: 100%;
 th, td { border-bottom: 0.5pt solid #c2c2c2; padding: 4pt 8pt 4pt 0; text-align: left; }
 th { border-bottom: 1pt solid #191919; }
 figure { margin: 10pt 0 14pt; break-inside: avoid; text-align: center; }
-figure img { max-width: 80%; max-height: 105mm; }
+figure img { max-width: 80%; max-height: 86mm; }
 figcaption { font-size: 9pt; color: #555; margin-top: 4pt; }
 """
 
