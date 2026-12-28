@@ -1,7 +1,6 @@
 """Execute the notebooks from top to bottom and save their outputs."""
 
 import argparse
-import json
 from pathlib import Path
 
 import nbformat
@@ -19,14 +18,17 @@ def execute(path: Path) -> None:
     """
     notebook = nbformat.read(path, as_version=4)
     client = NotebookClient(
-        notebook, timeout=1800, resources={"metadata": {"path": str(path.parent)}}
+        notebook,
+        timeout=1800,
+        coalesce_streams=True,
+        resources={"metadata": {"path": str(path.parent)}},
     )
     client.execute()
     for cell in notebook.cells:
         cell.metadata = {}
     notebook.metadata["language_info"] = {"name": "python"}
-    text = json.dumps(notebook, indent=1, ensure_ascii=False)
-    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    text = nbformat.writes(notebook).rstrip("\n") + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def main() -> None:
