@@ -1,0 +1,5 @@
+- Reframed a graduate machine learning project as an eight-stage data science pipeline that explains Spotify stream counts from playlist, chart, release and audio data.
+- Cleaned and engineered features for 947 popular songs, showing that blank values carried information and that adding song age reduced validation error for linear and tree models.
+- Built leakage-safe scikit-learn pipelines, compared six models on identical artist-grouped cross-validation folds, and tuned the best three with random search.
+- Evaluated the final model once on 206 held-out songs with bootstrap confidence intervals, cutting mean absolute error 24% versus the original from-scratch model.
+- Achieved R² of 0.81 on log streams with tuned gradient boosting, and packaged the work as a reproducible course with tests, notebooks and slides.

@@ -1,0 +1,30 @@
+# Settings of the course pipeline. They were fixed before any course model was run.
+seed = 2026
+
+[data]
+path = "data/spotify-2023.csv"
+# A song in a "most streamed" list cannot plausibly have fewer streams than this.
+minimum_streams = 100_000
+# The collection date is unknown. The Kaggle publication date is used to measure age.
+reference_date = "2023-08-26"
+
+[split]
+test_ratio = 0.2
+folds = 5
+repeats = 3
+
+[features]
+# Keep an engineered group only if it lowers the mean error by at least this much.
+minimum_gain = 0.001
+
+[selection]
+# Prefer keeping all features unless a selector lowers the mean error by this much.
+minimum_gain = 0.005
+
+[tuning]
+models = 3
+candidates = 60
+
+[results]
+bootstrap_samples = 2000
+permutation_repeats = 30

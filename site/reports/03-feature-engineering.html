@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Feature engineering</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="3-feature-engineering">3. Feature engineering</h1>
+<p>Both experiments start from the cleaned table in the <a href="01-data-and-licensing.html">data report</a>. They differ in how they turn it into model inputs.</p>
+<h2 id="shared-steps">Shared steps</h2>
+<ul>
+<li><strong>Release flag:</strong> <code>new_releases_2010</code> is 1 for songs released after 2010.</li>
+<li><strong>Playlist total:</strong> the sum of the Spotify, Apple Music and Deezer counts.</li>
+<li><strong>Log features:</strong> the logarithm of the playlist counts, playlist total, speechiness and danceability. It reduces the gap between ordinary and very large values.</li>
+<li><strong>Indicator columns:</strong> key and mode become columns of 0s and 1s.</li>
+<li><strong>Scaling:</strong> every feature and the target are rescaled so that the training data runs from 0 to 1.</li>
+</ul>
+<h2 id="differences">Differences</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Original</th>
+<th>Corrected</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing key</td>
+<td>Filled with the artist's most common key, or "NA"</td>
+<td>Its own category</td>
+<td>The missing key is probably C, so guessing another key adds errors</td>
+</tr>
+<tr>
+<td>Redundant columns</td>
+<td>Kept</td>
+<td>Removed</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>Feature selection</td>
+<td>Chosen once from all songs</td>
+<td>Chosen again inside each training fold</td>
+<td>Test songs must not influence the model</td>
+</tr>
+<tr>
+<td>Features used</td>
+<td>33</td>
+<td>27 to 30, depending on the fold</td>
+<td>Result of the selection</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="filling-the-missing-keys">Filling the missing keys</h3>
+<p>The original code filled 80 of the 95 gaps with another key, most often C# (28 songs). The other 15 became "NA". If the missing key is C, all 80 are wrong.</p>
+<p>The code also matched artist names as text patterns, so characters such as <code>$</code> or <code>.</code> had special meanings and short names could match longer ones. The reproduction keeps this behaviour so that the results stay the same.</p>
+<h3 id="redundant-columns">Redundant columns</h3>
+<p>Three of the 33 original features can be calculated exactly from others: the playlist total, one key column and one mode column. The L2 penalty keeps the model stable despite this, but the weights become harder to interpret.</p>
+<h3 id="selecting-features">Selecting features</h3>
+<p>The original report removed features whose correlation with streams was not significant, after looking at all songs. This is mild data leakage, because the test songs helped to choose the features.</p>
+<p>The corrected experiment applies the same rule, p &lt; 0.05, to the training songs of each fold. Key and mode are always kept, as before. The choices are stable: most features were selected in all 25 folds, danceability in 23, valence in 2 and liveness in 1. Tempo and Shazam were never selected.</p>
+<p>Leaving out Shazam turned out to be a mistake of the rule itself. The <a href="05-evaluation.html#why-the-corrected-linear-model-scores-lower">evaluation report</a> explains why.</p>
+<h2 id="course-pipeline">Course pipeline</h2>
+<p>The course judges features by their effect on the cross-validated error instead of p-values. Each group was added to the raw columns and tested with ridge regression and a random forest.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Change in error, ridge</th>
+<th>Change in error, forest</th>
+<th>Kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Song age</td>
+<td>-0.080</td>
+<td>-0.010</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Log of playlist counts</td>
+<td>-0.076</td>
+<td>0.000</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Playlist mix</td>
+<td>-0.030</td>
+<td>+0.001</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Number of charts entered</td>
+<td>-0.002</td>
+<td>-0.001</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Release timing</td>
+<td>+0.001</td>
+<td>0.000</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Collaboration</td>
+<td>+0.001</td>
+<td>0.000</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Mood (valence × energy)</td>
+<td>+0.001</td>
+<td>0.000</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table shows the change in RMSE on log10 streams; negative is better. The <a href="../lessons/04-feature-engineering.html">feature engineering</a> and <a href="../lessons/05-preprocessing.html">preprocessing</a> lessons explain the method.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

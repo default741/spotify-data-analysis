@@ -1,0 +1,73 @@
+{
+  "steps": [
+    {
+      "step": "Load the file",
+      "changed": 0,
+      "rows_after": 953,
+      "missing_after": 145,
+      "reason": "Starting point"
+    },
+    {
+      "step": "Remove rows without a numeric stream count",
+      "changed": 1,
+      "rows_after": 952,
+      "missing_after": 145,
+      "reason": "The target cannot be guessed"
+    },
+    {
+      "step": "Turn text such as '1,281' into numbers",
+      "changed": 86,
+      "rows_after": 952,
+      "missing_after": 145,
+      "reason": "Commas made pandas read numbers as text"
+    },
+    {
+      "step": "Remove implausible stream counts",
+      "changed": 1,
+      "rows_after": 951,
+      "missing_after": 145,
+      "reason": "Far too low for a list of most-streamed songs"
+    },
+    {
+      "step": "Keep one entry per song",
+      "changed": 4,
+      "rows_after": 947,
+      "missing_after": 144,
+      "reason": "Copies would count twice; the one on more playlists is kept"
+    }
+  ],
+  "missing": {
+    "in_shazam_charts": 50,
+    "key": 94
+  },
+  "median_spotify_playlists_by_shazam": {
+    "missing": 10236.5,
+    "zero": 1480.0,
+    "above_zero": 2544.0
+  },
+  "released_on_1_january": 64,
+  "songs": 947,
+  "train_songs": 741,
+  "test_songs": 206,
+  "train_artists": 393,
+  "test_artists": 65,
+  "test_songs_sharing_an_artist": 0.6116504854368932,
+  "folds": 15,
+  "validation_songs_per_fold": [
+    119,
+    123,
+    125,
+    129,
+    139,
+    141,
+    150,
+    151,
+    153,
+    158,
+    164,
+    165,
+    167,
+    168,
+    171
+  ]
+}

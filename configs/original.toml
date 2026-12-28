@@ -1,0 +1,25 @@
+# Settings of the March 2024 course submission. Changing them changes the baseline.
+seed = 42
+
+[data]
+path = "data/spotify-2023.csv"
+
+[split]
+test_ratio = 0.2
+validation_ratio = 0.2
+cv_folds = 5
+
+[linear_regression]
+learning_rate = 0.1
+num_iterations = 8000
+l2 = 1.0
+
+[neural_network]
+hidden_layers = [32, 32]
+learning_rate = 0.01
+epochs = 100
+
+[stability]
+# Extra check added in 2026: repeat the original procedure on new random splits.
+num_splits = 200
+first_seed = 1000

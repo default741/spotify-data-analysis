@@ -1,0 +1,7 @@
+{
+  "name": "spotify-streams-slides",
+  "private": true,
+  "description": "Builds the project slide deck from the saved results",
+  "scripts": { "build": "node build_deck.js" },
+  "dependencies": { "jszip": "^3.10.1", "pptxgenjs": "^4.0.1" }
+}

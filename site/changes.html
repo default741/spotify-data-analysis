@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change log</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="index.html">What explains a song's streams?</a><a href="index.html">Course</a><a href="learning-guide.html">Learning guide</a><a href="whitepaper.html">Whitepaper</a><a href="reports/index.html">Reports</a><a href="spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="change-log">Change log</h1>
+<p>This page lists what the course does differently from the original 2024 assignment, and why. The original is still in the project and can be run with <code>uv run spotify-streams original</code>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predict log10 of streams instead of raw streams</td>
+<td>A few huge hits no longer dominate training, and predictions can't be negative</td>
+</tr>
+<tr>
+<td>Split by lead artist instead of at random</td>
+<td>Tests the model on artists it has not learned from</td>
+</tr>
+<tr>
+<td>Use repeated, grouped 5-fold cross-validation for every decision</td>
+<td>One validation split gave an unusually lucky score</td>
+</tr>
+<tr>
+<td>Leave blank Shazam values missing, then fill them inside the folds</td>
+<td>Songs with blanks are on far more playlists than songs with a 0, so a blank does not seem to mean "not in the chart"</td>
+</tr>
+<tr>
+<td>Treat a missing key as its own category</td>
+<td>The missing key is probably C, so guessing another key adds errors</td>
+</tr>
+<tr>
+<td>Remove one song with 2,762 streams and four repeated songs</td>
+<td>The first is implausible, and copies count twice</td>
+</tr>
+<tr>
+<td>Add song age, playlist mix and number of charts</td>
+<td>They lowered the cross-validated error</td>
+</tr>
+<tr>
+<td>Judge features by cross-validated error instead of p-values</td>
+<td>The p-value rule removes the Shazam feature, although it helps in combination</td>
+</tr>
+<tr>
+<td>Use scikit-learn models instead of models written from scratch</td>
+<td>The assignment required scratch models. scikit-learn is faster, well tested and has pipelines that prevent leakage</td>
+</tr>
+<tr>
+<td>Compare six models and tune three</td>
+<td>The original compared one working model</td>
+</tr>
+<tr>
+<td>No neural network</td>
+<td>The dataset is small, and the repaired network did worse than linear regression</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="decisions-made-during-the-course-build">Decisions made during the course build</h2>
+<ul>
+<li><strong>Test set size.</strong> The first version of the split drew 20% of <em>artists</em>, which gave only 137 test songs. It was changed to draw artists until at least 20% of <em>songs</em> are reached, which gives 206. This happened before any test score was calculated.</li>
+<li><strong>Model choice.</strong> The final model was chosen and saved in the Git history before the test set was opened.</li>
+<li><strong>Test set exposure.</strong> Earlier versions of this project studied all songs, so the test set is not completely unseen.</li>
+</ul>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

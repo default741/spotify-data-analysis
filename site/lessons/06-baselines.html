@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Baselines and cross-validation</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="../reports/index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="6-baselines-and-cross-validation">6. Baselines and cross-validation</h1>
+<p><strong>Notebook:</strong> <a href="../notebooks/06-baselines.html">06-baselines.ipynb</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this lesson you can:</p>
+<ul>
+<li>explain cross-validation and why it is safer than one split</li>
+<li>choose folds that suit your data</li>
+<li>compare several models fairly</li>
+<li>recognise overfitting</li>
+</ul>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Baseline:</strong> a simple first version that later work must beat.</li>
+<li><strong>Fold:</strong> one part of the training data.</li>
+<li><strong>Overfitting:</strong> learning details that do not repeat in new data.</li>
+<li><strong>RMSE:</strong> a typical error size that punishes large errors more.</li>
+</ul>
+<h2 id="cross-validation-in-depth">Cross-validation in depth</h2>
+<h3 id="the-problem">The problem</h3>
+<p>We need to know how well a model works on songs it has not seen. We could hold out one group of training songs and check there. But which group? Some groups are easier than others.</p>
+<h3 id="the-method">The method</h3>
+<ol>
+<li>Divide the training songs into five folds.</li>
+<li>Fit the <strong>whole pipeline</strong> on four folds.</li>
+<li>Predict the fifth fold and calculate the error.</li>
+<li>Repeat until every fold has been held out once.</li>
+<li>Report the mean and the spread.</li>
+</ol>
+<p>In code, this is a short loop:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">learn</span><span class="p">,</span> <span class="n">validate</span> <span class="ow">in</span> <span class="n">folds</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">clone</span><span class="p">(</span><span class="n">pipeline</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">songs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">learn</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="n">learn</span><span class="p">])</span>
+    <span class="n">predicted</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">songs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">validate</span><span class="p">])</span>
+</code></pre></div>
+<p><code>clone</code> creates a fresh copy, so nothing carries over from one fold to the next.</p>
+<h3 id="why-one-split-is-not-enough">Why one split is not enough</h3>
+<p><img alt="Random forest error for 100 single splits and for 20 five-fold means." src="../figures/course/06-single-split-risk.png"/></p>
+<p>This is the same model every time. With a single split, the error has a standard deviation of 0.026. The mean of five folds varies far less, with 0.003. The original project shows the danger: its single validation score of 0.84 was unusually lucky.</p>
+<h3 id="why-artists-stay-together">Why artists stay together</h3>
+<p><img alt="Error with and without grouping by artist." src="../figures/course/06-grouped-folds-effect.png"/></p>
+<p>If one artist's songs are on both sides, the check is too easy. For the random forest, the error looks like 0.189 instead of 0.197. Grouped folds give the more honest estimate for new artists.</p>
+<h3 id="which-kind-to-use">Which kind to use</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k-fold</td>
+<td>Rows are independent</td>
+</tr>
+<tr>
+<td><strong>Grouped k-fold</strong></td>
+<td>Rows belong together, such as songs by one artist</td>
+</tr>
+<tr>
+<td>Stratified k-fold</td>
+<td>You predict categories and some are rare</td>
+</tr>
+<tr>
+<td>Time series split</td>
+<td>You predict the future from the past</td>
+</tr>
+<tr>
+<td>Nested</td>
+<td>You also tune settings (stage 7)</td>
+</tr>
+</tbody>
+</table></div>
+<p>We use five grouped folds and repeat them three times. Five is a common compromise: more folds give more training data per round but take longer.</p>
+<h3 id="what-cross-validation-does-not-do">What cross-validation does not do</h3>
+<ul>
+<li>It does not replace the test set. We use the folds for many decisions, so they slowly become too familiar.</li>
+<li>The 15 scores are not independent, because the folds share training songs. Their spread is a guide, not an exact margin of error.</li>
+</ul>
+<h2 id="the-six-models">The six models</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median predictor (reference)</td>
+<td>Always predicts the middle value</td>
+</tr>
+<tr>
+<td>Ridge regression</td>
+<td>Weighted sum of features with small weights</td>
+</tr>
+<tr>
+<td>k-nearest neighbours</td>
+<td>Average of the five most similar songs</td>
+</tr>
+<tr>
+<td>Support vector regression</td>
+<td>A smooth curve that ignores small errors</td>
+</tr>
+<tr>
+<td>Decision tree</td>
+<td>A series of yes-or-no questions</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>Average of 300 varied trees</td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td>Trees built in sequence, each correcting the last</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="results">Results</h2>
+<p><img alt="Error of each model in every fold." src="../figures/course/06-baseline-scores.png"/></p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Validation error</th>
+<th>SD</th>
+<th>Training error</th>
+<th>R² (log)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gradient boosting</td>
+<td><strong>0.199</strong></td>
+<td>0.029</td>
+<td>0.095</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td><strong>0.199</strong></td>
+<td>0.029</td>
+<td>0.071</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>Ridge regression</td>
+<td>0.211</td>
+<td>0.029</td>
+<td>0.190</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td>Support vector regression</td>
+<td>0.229</td>
+<td>0.033</td>
+<td>0.114</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>k-nearest neighbours</td>
+<td>0.260</td>
+<td>0.026</td>
+<td>0.199</td>
+<td>0.66</td>
+</tr>
+<tr>
+<td>Decision tree</td>
+<td>0.274</td>
+<td>0.035</td>
+<td>0.000</td>
+<td>0.62</td>
+</tr>
+<tr>
+<td>Median predictor</td>
+<td>0.457</td>
+<td>0.028</td>
+<td>0.453</td>
+<td>-0.04</td>
+</tr>
+</tbody>
+</table></div>
+<p>Errors are RMSE on log10 streams.</p>
+<ul>
+<li>All six models beat the reference clearly.</li>
+<li>Gradient boosting and random forest are practically equal. The difference is 0.0006.</li>
+<li>The decision tree memorises the training songs perfectly and has the worst validation error of the six. This is <strong>overfitting</strong>.</li>
+<li>Ridge regression is simple, yet only slightly behind.</li>
+</ul>
+<p><strong>Top three for tuning:</strong> gradient boosting, random forest and ridge regression.</p>
+<h2 id="why-we-did-it-this-way">Why we did it this way</h2>
+<ul>
+<li><strong>Same folds for all models.</strong> Every model faces the same easy and hard songs, so differences come from the models.</li>
+<li><strong>A trivial reference.</strong> Without it, an error of 0.2 has no meaning.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Comparing models on different splits.</li>
+<li>Fitting the scaler or selector before the loop.</li>
+<li>Reporting the best fold instead of the mean.</li>
+<li>Choosing a model by its training error.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Cross-validation gives a steadier estimate and shows how much it varies.</li>
+<li>Folds must respect groups in the data.</li>
+<li>Averaging many trees fixes much of a single tree's overfitting.</li>
+</ul>
+<h2 id="practice-questions">Practice questions</h2>
+<ol>
+<li>How many times is each training song used for validation in our setup?</li>
+<li>Model A has an error of 0.199 and model B 0.200, with a standard deviation of 0.029. Is A better?</li>
+<li>Why does the decision tree have a training error of 0?</li>
+</ol>
+<details>
+<summary>Suggested answers</summary>
+<ol>
+<li>Three times: once in each of the three repeats.</li>
+<li>We can't tell. The difference is tiny compared with the variation between folds. Comparing them fold by fold would help.</li>
+<li>Without a depth limit, it keeps asking questions until almost every song has its own answer.</li>
+</ol>
+</details>
+<p><strong>Previous:</strong> <a href="05-preprocessing.html">5. Preprocessing and feature selection</a> · <strong>Next:</strong> <a href="07-tuning.html">7. Hyperparameter tuning</a></p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

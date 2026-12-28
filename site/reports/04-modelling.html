@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Modelling</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="4-modelling">4. Modelling</h1>
+<p>This project contains two sets of models. The original and corrected experiments use models written from scratch in NumPy, as the assignment required. The course pipeline uses scikit-learn, which is faster and has pipelines that prevent leakage.</p>
+<h2 id="from-scratch-models">From-scratch models</h2>
+<h3 id="linear-regression">Linear regression</h3>
+<p>The model multiplies each feature by a weight, adds the results and adds an intercept. Training starts with random weights and improves them by gradient descent:</p>
+<div class="codehilite"><pre><span></span><code>error    = prediction - actual
+gradient = (2 / n) × (featuresᵀ · error + λ × weights)
+weights  = weights - learning rate × gradient
+</code></pre></div>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning rate</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>Iterations</td>
+<td>8,000</td>
+</tr>
+<tr>
+<td>L2 strength (λ)</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original report says that the learning rate and iterations were tuned, but no record of that search remains.</p>
+<p>The 2026 version calculates <code>featuresᵀ · features</code> once instead of repeating the work in every iteration. The updates are mathematically the same and much faster, and a test compares them with the original loop.</p>
+<p><strong>Correction:</strong> the original penalty also shrinks the intercept. The corrected version does not, which is the usual definition. A test confirms that it reaches the same solution as scikit-learn's ridge regression.</p>
+<h3 id="neural-network">Neural network</h3>
+<p>The network has two hidden layers of 32 units with ReLU activations and one output.</p>
+<p>The original notebook contained this model but no output from it, and the report did not mention it. When run, it scores an R² of -0.84, which is worse than always predicting the mean. The main cause is that gradients were rounded to two decimals. With hundreds of songs, each song's share of the gradient is smaller than 0.005, so it rounds to zero and learning stops after a few steps.</p>
+<p><strong>Corrections:</strong> the rounding was removed, and the starting weights use He initialisation, which suits ReLU layers. The learning rate and number of epochs are chosen on an inner validation split of the training data. A test compares the gradients with numerical estimates.</p>
+<h3 id="random-forest">Random forest</h3>
+<p>A forest averages 100 decision trees. Each tree is trained on a random sample of songs drawn with replacement and may ask up to five questions in a row. Every split uses the feature and threshold that reduce variance most. All features are considered at each split, so strictly speaking this is bagging.</p>
+<p>The original code stopped with a <code>KeyError</code> because it mixed row positions with column names. No original result exists.</p>
+<p><strong>Corrections:</strong> the indexing was repaired and the split search was rewritten to run faster. The settings are unchanged. A test confirms that a single tree matches scikit-learn's.</p>
+<h3 id="baselines">Baselines</h3>
+<ul>
+<li><strong>Mean:</strong> predicts the average training value for every song.</li>
+<li><strong>Spotify playlists only:</strong> linear regression with one feature.</li>
+<li><strong>Library ridge:</strong> scikit-learn's ridge regression with the same features and penalty.</li>
+</ul>
+<h2 id="course-models">Course models</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Settings before tuning</th>
+<th>Settings after tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge regression</td>
+<td>penalty 1</td>
+<td>penalty 16.4</td>
+</tr>
+<tr>
+<td>k-nearest neighbours</td>
+<td>5 neighbours</td>
+<td>not tuned</td>
+</tr>
+<tr>
+<td>Support vector regression</td>
+<td>scikit-learn defaults</td>
+<td>not tuned</td>
+</tr>
+<tr>
+<td>Decision tree</td>
+<td>no depth limit</td>
+<td>not tuned</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>300 trees, no depth limit</td>
+<td>depth up to 15, 86% of features per split, at least 3 songs per leaf</td>
+</tr>
+<tr>
+<td><strong>Gradient boosting (final)</strong></td>
+<td>100 trees, learning rate 0.1</td>
+<td>658 trees, learning rate 0.013, depth 5, 88% of features and 56% of songs per tree or split, at least 14 songs per leaf</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three best models in cross-validation were tuned. The <a href="../lessons/06-baselines.html">baseline</a> and <a href="../lessons/07-tuning.html">tuning</a> lessons explain how.</p>
+<p>The <a href="05-evaluation.html">evaluation report</a> compares the results.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

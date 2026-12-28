@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="index.html">What explains a song's streams?</a><a href="index.html">Course</a><a href="learning-guide.html" aria-current="page">Learning guide</a><a href="whitepaper.html">Whitepaper</a><a href="reports/index.html">Reports</a><a href="spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="learning-guide">Learning guide</h1>
+<p>This guide explains the terms used in this project, from basic to advanced. Each entry gives a short definition and an example from the project. The <a href="index.html">course</a> shows most of them in action.</p>
+<p>Examples marked <em>original</em> come from the 2024 assignment. All others come from the course unless they say otherwise.</p>
+<h2 id="1-spotify-and-music-terms">1. Spotify and music terms</h2>
+<p><strong>Stream.</strong> One play of a song on a streaming service. <em>Here:</em> the total number of Spotify streams per song is what the models predict. The median song has 291 million.</p>
+<p><strong>Playlist count.</strong> The number of playlists that contain a song. <em>Here:</em> the dataset has counts for Spotify, Apple Music and Deezer. They are the strongest signals.</p>
+<p><strong>Chart.</strong> A ranking of popular songs. <em>Here:</em> four columns describe a song's presence in the Spotify, Apple Music, Deezer and Shazam charts.</p>
+<p><strong>Shazam.</strong> An app that identifies a song from a short recording. <em>Here:</em> one column describes a song's presence in the Shazam charts.</p>
+<p><strong>Audio features.</strong> Scores that describe how a song sounds. In this dataset, all of the following run from 0 to 100:</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Danceability</td>
+<td>How suitable the song is for dancing</td>
+</tr>
+<tr>
+<td>Energy</td>
+<td>How intense and active it feels</td>
+</tr>
+<tr>
+<td>Valence</td>
+<td>How positive or cheerful it sounds</td>
+</tr>
+<tr>
+<td>Acousticness</td>
+<td>How likely it is to be acoustic</td>
+</tr>
+<tr>
+<td>Instrumentalness</td>
+<td>How likely it is to have no vocals</td>
+</tr>
+<tr>
+<td>Liveness</td>
+<td>How likely it is to be a live recording</td>
+</tr>
+<tr>
+<td>Speechiness</td>
+<td>How much spoken word it contains</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>BPM.</strong> Beats per minute, the speed of a song.</p>
+<p><strong>Key and mode.</strong> The key is the main note a song is built around, such as D. The mode is major, which often sounds bright, or minor, which often sounds darker. <em>Here:</em> no song is listed in the key of C, which revealed a data problem.</p>
+<p><strong>API.</strong> A way for programs to request data from a service. <em>Here:</em> the project uses a file from Kaggle, not Spotify's API.</p>
+<h2 id="2-data-analysis-terms">2. Data analysis terms</h2>
+<p><strong>Dataset, row and column.</strong> A dataset is a table. <em>Here:</em> each of the 953 rows is a song, and each of the 24 columns is a property.</p>
+<p><strong>Data cleaning.</strong> Finding and handling errors before analysis. <em>Here:</em> "1,281" had to become 1281 before it could be used as a number.</p>
+<p><strong>Provenance.</strong> The history of a dataset: who made it, how and when. <em>Here:</em> the collection method is unknown.</p>
+<p><strong>Missing value.</strong> An empty cell. The right treatment depends on why it is empty. <em>Here:</em> an empty key probably means C. An empty Shazam value probably means "not recorded", because those songs are very popular.</p>
+<p><strong>Imputation.</strong> Filling missing values with an estimate. <em>Here:</em> a missing Shazam value is filled with the median of the training songs, and an extra column marks the gap.</p>
+<p><strong>Mean and median.</strong> The mean is the average. The median is the middle value. <em>Here:</em> the training songs have a mean of 503 million streams and a median of 293 million, because a few hits pull the mean up.</p>
+<p><strong>Skewed distribution.</strong> Values that stretch far to one side. <em>Here:</em> most songs have moderate counts, and a few have billions.</p>
+<p><strong>Outlier.</strong> A value far from the others. <em>Here:</em> one song has 2,762 streams, while the next lowest has more than a million.</p>
+<p><strong>Exploratory data analysis (EDA).</strong> Using summaries and charts to understand data before modelling.</p>
+<p><strong>Correlation.</strong> A number from -1 to 1 that shows how closely two columns follow a straight line together. <strong>Pearson</strong> correlation measures straight-line links, and <strong>Spearman</strong> compares rankings. <em>Here:</em> Spotify playlists and streams have a Spearman correlation of 0.84, a strong link. Tempo and streams have -0.01.</p>
+<p><strong>Correlation is not causation.</strong> Two things can move together without one causing the other. <em>Here:</em> playlists may create streams, but popular songs also get added to playlists.</p>
+<p><strong>P-value.</strong> The probability of seeing a link at least this strong by chance if no real link existed. Small values, often below 0.05, are called significant. <em>Original:</em> the p-value for key C# is 0.062, so it is not significant.</p>
+<h2 id="3-basic-machine-learning-terms">3. Basic machine learning terms</h2>
+<p><strong>Model.</strong> A rule learned from data that turns inputs into a prediction.</p>
+<p><strong>Feature and target.</strong> Features are the inputs, and the target is what is predicted. <em>Here:</em> playlist counts are features, and streams are the target.</p>
+<p><strong>Regression.</strong> Predicting a number instead of a category. <em>Here:</em> the number of streams.</p>
+<p><strong>Baseline.</strong> A very simple method that a useful model must beat. <em>Here:</em> always predicting the median song gives an average error of 431 million streams.</p>
+<p><strong>Training, validation and test data.</strong> The model learns from training data, choices are made with validation data, and the final score comes from test data that was not used before. <em>Here:</em> 741 songs are for training and 206 for testing. Cross-validation takes the place of a fixed validation set.</p>
+<p><strong>Overfitting and underfitting.</strong> An overfitted model memorises details that do not repeat. An underfitted model misses real patterns. <em>Here:</em> the decision tree has a training error of 0 but the highest validation error of the six models, so it overfits.</p>
+<p><strong>R².</strong> The share of variation a model explains. <em>Here:</em> the final model has 0.81 on the log scale. A negative value, like the original neural network's -0.84, is worse than predicting the mean.</p>
+<p><strong>MAE and RMSE.</strong> Two typical error sizes. MAE is the average error. RMSE punishes large errors more. <em>Here:</em> the final model has an MAE of 151 million streams.</p>
+<p><strong>Random seed.</strong> A starting number that makes random steps repeatable. <em>Here:</em> seed 2026 creates the course's split, and seed 42 the original one.</p>
+<h2 id="4-preparing-features">4. Preparing features</h2>
+<p><strong>Feature engineering.</strong> Creating useful inputs from raw columns. <em>Here:</em> the song's age, calculated from its release date, was one of the most useful.</p>
+<p><strong>Log transformation.</strong> Replacing a value with its logarithm so that huge values are less extreme. <em>Here:</em> used for streams and playlist counts. On the log10 scale, an error of 0.30 means being wrong by a factor of about 2.</p>
+<p><strong>One-hot encoding.</strong> Turning a category into columns of 0s and 1s. <em>Here:</em> a song in D gets 1 in <code>key_D</code> and 0 in the other key columns.</p>
+<p><strong>Min-max scaling.</strong> Rescaling a column so that its lowest value becomes 0 and its highest becomes 1. <em>Original:</em> used for all features. The course uses <strong>standardisation</strong>, which gives each column a mean of 0 and a standard deviation of 1.</p>
+<p><strong>Feature selection.</strong> Choosing which features to use. <em>Here:</em> four methods were compared, and keeping all features was good enough.</p>
+<p><strong>Multicollinearity.</strong> Features that repeat each other's information. <em>Here:</em> the playlist counts of the three platforms rise and fall together, so the importance of one alone is hard to judge.</p>
+<p><strong>Pipeline.</strong> A chain of preparation steps and a model that is fitted as one unit. <em>Here:</em> it makes sure that medians, scales and categories are learned from training songs only.</p>
+<h2 id="5-how-the-models-learn">5. How the models learn</h2>
+<p><strong>Linear regression.</strong> Multiplies each feature by a weight and adds everything up, plus a constant called the intercept.</p>
+<p><strong>Loss function.</strong> The error that training tries to reduce. <em>Here:</em> the mean squared error.</p>
+<p><strong>Gradient descent.</strong> Improving the weights in many small steps, each in the direction that reduces the loss. It is like walking downhill in fog by feeling the slope. <em>Original:</em> 8,000 steps.</p>
+<p><strong>Learning rate.</strong> The size of each step. Too small is slow, and too large never settles. <em>Original:</em> 0.1 for the linear model.</p>
+<p><strong>Regularisation (L2, ridge).</strong> A penalty that keeps weights small, so the model relies less on any one feature.</p>
+<p><strong>Hyperparameter.</strong> A setting chosen before training, such as the learning rate.</p>
+<p><strong>Decision tree.</strong> Predicts by asking yes-or-no questions, such as "is the song on more than 5,000 playlists?" (an invented example).</p>
+<p><strong>Random forest and bagging.</strong> The average of many trees, each trained on a different random sample. <em>Here:</em> 300 trees gave the second-best tuned model in cross-validation.</p>
+<p><strong>Gradient boosting.</strong> Many small trees built in sequence. Each new tree corrects the errors of the previous ones. <em>Here:</em> the final model, with 658 trees.</p>
+<p><strong>k-nearest neighbours.</strong> Predicts the average of the most similar songs. <em>Here:</em> it uses five neighbours.</p>
+<p><strong>Support vector regression.</strong> Fits a smooth curve and ignores errors below a small limit. <em>Here:</em> it needs scaled features to work well.</p>
+<p><strong>Neural network.</strong> Layers of simple units that each combine inputs and pass on a result. An <strong>epoch</strong> is one pass over the training data.</p>
+<p><strong>ReLU.</strong> A function that keeps positive values and turns negative ones into 0. It lets a network learn curves instead of only straight lines.</p>
+<p><strong>Backpropagation.</strong> The method for calculating how each weight in a network affects the loss. <em>Original:</em> rounding these values to two decimals turned them into 0 and stopped the original network from learning.</p>
+<p><strong>He initialisation.</strong> Starting weights sized to suit ReLU layers.</p>
+<h2 id="6-trusting-the-result">6. Trusting the result</h2>
+<p><strong>Cross-validation.</strong> Splitting data into parts and letting each part be the test set once. <em>Here:</em> five parts, repeated three times, give 15 scores per model. The <a href="lessons/06-baselines.html">lesson on cross-validation</a> explains it in depth.</p>
+<p><strong>Standard deviation (SD).</strong> How much values typically differ from their mean. <em>Here:</em> the error of a single validation split has an SD of 0.026, and the mean of five folds one of 0.003.</p>
+<p><strong>Learning curve.</strong> A chart of the score as the training set grows. <em>Original:</em> it levels off after about 370 songs.</p>
+<p><strong>Data leakage.</strong> Information from the test data slipping into training. <em>Original:</em> features were chosen with all songs, including test songs.</p>
+<p><strong>Grouped split.</strong> Keeping related rows on the same side. <em>Here:</em> all songs by a lead artist are either in training or in the test set.</p>
+<p><strong>Random search.</strong> Trying random combinations of settings and keeping the best. <em>Here:</em> 60 combinations for each of three models.</p>
+<p><strong>Nested cross-validation.</strong> Two loops: the inner one tunes, and the outer one checks the result on songs that the tuning never saw. <em>Here:</em> it gives an error of 0.194, compared with 0.192 without nesting.</p>
+<p><strong>Bootstrap and confidence interval.</strong> The bootstrap draws new samples from the data, with repeats, to see how much a result varies. The middle 95% of the results form an interval. <em>Here:</em> the final model's average error is 22 to 72 million streams lower than the original's.</p>
+<p><strong>Permutation importance.</strong> The increase in error when a feature is shuffled. <em>Here:</em> shuffling the playlist features hurts most.</p>
+<p><strong>Ablation.</strong> Changing one thing at a time to find what causes a difference. <em>Corrected experiment:</em> it showed that removing Shazam explains why the corrected linear model scores lower.</p>
+<p><strong>Suppressor effect.</strong> A feature that looks useless alone but helps together with others. <em>Here:</em> Shazam may be an example.</p>
+<p><strong>Reproducibility.</strong> Being able to repeat a result exactly. <em>Here:</em> the 2024 scores can be recreated to every printed digit.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

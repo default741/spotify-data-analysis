@@ -1,0 +1,147 @@
+{
+  "groups": {
+    "raw": {
+      "ridge_rmse_log": 0.3247923571388793,
+      "ridge_r2_log": 0.47531596846172003,
+      "random_forest_rmse_log": 0.20823657239486348,
+      "random_forest_r2_log": 0.7821942290245718,
+      "mean_rmse_log": 0.26651446476687135
+    },
+    "log_playlists": {
+      "ridge_rmse_log": 0.24865902719465585,
+      "ridge_r2_log": 0.6897877002612331,
+      "random_forest_rmse_log": 0.20795891360118265,
+      "random_forest_r2_log": 0.7827146123040252,
+      "mean_rmse_log": 0.22830897039791925,
+      "gain": 0.0382054943689521,
+      "ridge_folds_won": 15,
+      "random_forest_folds_won": 9
+    },
+    "song_age": {
+      "ridge_rmse_log": 0.24488368994587173,
+      "ridge_r2_log": 0.6992718067906709,
+      "random_forest_rmse_log": 0.19813452072111506,
+      "random_forest_r2_log": 0.8025054083836823,
+      "mean_rmse_log": 0.22150910533349338,
+      "gain": 0.04500535943337797,
+      "ridge_folds_won": 15,
+      "random_forest_folds_won": 14
+    },
+    "playlist_mix": {
+      "ridge_rmse_log": 0.2944358225314458,
+      "ridge_r2_log": 0.5672703906054811,
+      "random_forest_rmse_log": 0.20927794682433762,
+      "random_forest_r2_log": 0.7799646109763317,
+      "mean_rmse_log": 0.2518568846778917,
+      "gain": 0.01465758008897966,
+      "ridge_folds_won": 15,
+      "random_forest_folds_won": 7
+    },
+    "chart_presence": {
+      "ridge_rmse_log": 0.32255001697779545,
+      "ridge_r2_log": 0.4825788488324662,
+      "random_forest_rmse_log": 0.20753042997448914,
+      "random_forest_r2_log": 0.7840405292062476,
+      "mean_rmse_log": 0.2650402234761423,
+      "gain": 0.0014742412907290392,
+      "ridge_folds_won": 9,
+      "random_forest_folds_won": 12
+    },
+    "collaboration": {
+      "ridge_rmse_log": 0.32567289773077746,
+      "ridge_r2_log": 0.47245721786750233,
+      "random_forest_rmse_log": 0.20820052244582313,
+      "random_forest_r2_log": 0.782296586076398,
+      "mean_rmse_log": 0.2669367100883003,
+      "gain": -0.0004222453214289268,
+      "ridge_folds_won": 1,
+      "random_forest_folds_won": 6
+    },
+    "release_timing": {
+      "ridge_rmse_log": 0.32554753676728937,
+      "ridge_r2_log": 0.47288936765386774,
+      "random_forest_rmse_log": 0.2080127002395714,
+      "random_forest_r2_log": 0.7824915039370236,
+      "mean_rmse_log": 0.2667801185034304,
+      "gain": -0.0002656537365590683,
+      "ridge_folds_won": 7,
+      "random_forest_folds_won": 6
+    },
+    "mood": {
+      "ridge_rmse_log": 0.325732454917793,
+      "ridge_r2_log": 0.4723005772397242,
+      "random_forest_rmse_log": 0.20820510693226615,
+      "random_forest_r2_log": 0.782202157558908,
+      "mean_rmse_log": 0.26696878092502957,
+      "gain": -0.0004543161581582189,
+      "ridge_folds_won": 1,
+      "random_forest_folds_won": 8
+    }
+  },
+  "kept_groups": [
+    "log_playlists",
+    "song_age",
+    "playlist_mix",
+    "chart_presence"
+  ],
+  "columns": [
+    "in_spotify_playlists",
+    "in_apple_playlists",
+    "in_deezer_playlists",
+    "in_spotify_charts",
+    "in_apple_charts",
+    "in_deezer_charts",
+    "in_shazam_charts",
+    "artist_count",
+    "released_year",
+    "released_month",
+    "released_day",
+    "bpm",
+    "danceability_%",
+    "valence_%",
+    "energy_%",
+    "acousticness_%",
+    "instrumentalness_%",
+    "liveness_%",
+    "speechiness_%",
+    "key",
+    "mode",
+    "log_in_spotify_playlists",
+    "log_in_apple_playlists",
+    "log_in_deezer_playlists",
+    "log_age_days",
+    "apple_share",
+    "deezer_share",
+    "charts_entered"
+  ],
+  "scenarios": {
+    "Kept features": {
+      "ridge_rmse_log": 0.2114647291873325,
+      "ridge_r2_log": 0.7746671133497008,
+      "random_forest_rmse_log": 0.19928512352887093,
+      "random_forest_r2_log": 0.8006063588821603,
+      "mean_rmse_log": 0.20537492635810173
+    },
+    "Playlists and charts only": {
+      "ridge_rmse_log": 0.24169361230827122,
+      "ridge_r2_log": 0.7074577470589799,
+      "random_forest_rmse_log": 0.2330379926944578,
+      "random_forest_r2_log": 0.7274814677504868,
+      "mean_rmse_log": 0.23736580250136452
+    },
+    "Without playlists and charts": {
+      "ridge_rmse_log": 0.3183662578543425,
+      "ridge_r2_log": 0.4922962804463114,
+      "random_forest_rmse_log": 0.3140413607155059,
+      "random_forest_r2_log": 0.5062263815828888,
+      "mean_rmse_log": 0.3162038092849242
+    },
+    "Audio, key and mode only": {
+      "ridge_rmse_log": 0.46004593114855336,
+      "ridge_r2_log": -0.0537815306747567,
+      "random_forest_rmse_log": 0.4640842102581487,
+      "random_forest_r2_log": -0.07314161743819489,
+      "mean_rmse_log": 0.462065070703351
+    }
+  }
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Data and licensing</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="1-data-and-licensing">1. Data and licensing</h1>
+<h2 id="source">Source</h2>
+<p>The data is <a href="https://doi.org/10.34740/KAGGLE/DSV/6367938">Most Streamed Spotify Songs 2023</a>, published on Kaggle by Nidula Elgiriyewithana on 26 August 2023. Kaggle still offers this version, and the file is identical to the one used in 2024.</p>
+<p>The dataset page gives "multiple data sources" as its origin. It does not say how or exactly when the values were collected.</p>
+<h2 id="contents">Contents</h2>
+<p>The file has 953 rows and 24 columns. Each row is one song.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>track name, artist names</td>
+</tr>
+<tr>
+<td>Release</td>
+<td>artist count, year, month, day</td>
+</tr>
+<tr>
+<td>Playlists</td>
+<td>number of Spotify, Apple Music and Deezer playlists with the song</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td>presence in the Spotify, Apple Music, Deezer and Shazam charts</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>tempo, key, mode, danceability, valence, energy, acousticness, instrumentalness, liveness, speechiness</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>total streams on Spotify</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="quality-problems">Quality problems</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Extent</th>
+<th>Handling in the original and corrected experiments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream count replaced by text</td>
+<td>1 song</td>
+<td>Removed, leaving 952 songs</td>
+</tr>
+<tr>
+<td>Numbers with commas, such as "1,281"</td>
+<td>Deezer playlists and Shazam charts</td>
+<td>Commas removed</td>
+</tr>
+<tr>
+<td>Missing Shazam value</td>
+<td>50 songs</td>
+<td>Read as "not in the chart" (0)</td>
+</tr>
+<tr>
+<td>Missing key</td>
+<td>95 songs</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>Stream count of 2,762</td>
+<td>1 song ("Que Vuelvas")</td>
+<td>Kept in the original experiment, removed in the corrected one. The next lowest count is 1,365,184.</td>
+</tr>
+<tr>
+<td>Song listed twice</td>
+<td>4 songs</td>
+<td>Kept, but never split between training and test data in the corrected experiment</td>
+</tr>
+<tr>
+<td>Garbled characters in names</td>
+<td>91 rows</td>
+<td>Left alone, because names are not used as features</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="changes-in-the-course-pipeline">Changes in the course pipeline</h3>
+<ul>
+<li><strong>Blank Shazam values</strong> are no longer read as 0. Songs with a blank are on a median of about 10,200 Spotify playlists, and songs with a recorded 0 on about 1,500. The blank more likely means "not recorded".</li>
+<li><strong>Repeated songs</strong> are reduced to the entry on more playlists.</li>
+<li><strong>The song with 2,762 streams</strong> is removed.</li>
+</ul>
+<p>This leaves 947 songs. In addition, 64 songs are dated 1 January, which may be a placeholder. They were kept. The <a href="../lessons/02-cleaning.html">cleaning lesson</a> shows every step.</p>
+<h3 id="the-missing-keys-are-probably-c">The missing keys are probably C</h3>
+<p>Eleven of the twelve musical keys appear in the data. C never does, while 95 songs have no key.</p>
+<p><img alt="Songs per key. C has none, and 95 songs have a missing key." src="../figures/key_counts.png"/></p>
+<p>Spotify's documentation <a href="https://developer.spotify.com/documentation/web-api/reference/get-audio-features">encodes C as 0</a> and uses -1 when no key is detected. A likely explanation is that 0 was treated as empty when the dataset was made. This is an inference: the dataset does not confirm it, and some songs may truly have no detected key.</p>
+<h2 id="licensing-and-terms">Licensing and terms</h2>
+<p>These points were checked on 28 December 2026. They are a summary, not legal advice.</p>
+<ul>
+<li><strong>Dataset licence.</strong> Kaggle shows "Other (specified in description)", but the description gives no terms. Permission to redistribute the file is therefore unclear, and this repository does not include it.</li>
+<li><strong>Spotify Developer Terms.</strong> The <a href="https://developer.spotify.com/terms">terms</a>, last updated on 8 December 2026, prohibit using Spotify content to train machine learning models.</li>
+<li><strong>Spotify Developer Policy.</strong> The <a href="https://developer.spotify.com/policy">policy</a> shown on that date takes effect on 7 January 2027. It also prohibits analysing Spotify content.</li>
+<li><strong>Do these rules apply here?</strong> This project never used Spotify's API or a developer account. The rules address people who access Spotify's platform. However, some of the dataset's values probably came from it, so the position is unclear.</li>
+</ul>
+<p>Anyone who wants to reuse this work, especially commercially, should ask the dataset author and seek proper advice.</p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

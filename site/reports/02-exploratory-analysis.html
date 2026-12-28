@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Exploratory analysis</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="2-exploratory-analysis">2. Exploratory analysis</h1>
+<blockquote>
+<p>This report describes all 952 songs, as the original project did. The course repeats the analysis with <strong>training songs only</strong>, on a log scale and with rank correlations. Its findings agree: playlists lead, age matters and audio adds little. See the <a href="../lessons/03-eda.html">EDA lesson</a>.</p>
+</blockquote>
+<p>The <a href="https://github.com/default741/spotify-data-analysis/blob/main/notebooks/01-exploration.ipynb">exploration notebook</a> contains the code behind this report.</p>
+<h2 id="the-target-is-very-uneven">The target is very uneven</h2>
+<p><img alt="Histogram of streams. Most songs are below 500 million, with a long tail to 3.7 billion." src="../figures/stream_distribution.png"/></p>
+<p>The median song has 291 million streams, the mean is 514 million and the maximum is 3.7 billion. A few very large hits therefore have a strong influence on any model that minimises squared error.</p>
+<p>The songs are also mostly recent: 733 of 952 were released in 2020 or later.</p>
+<h2 id="popularity-features-matter-audio-features-barely-do">Popularity features matter, audio features barely do</h2>
+<p><img alt="Correlation of each numeric column with streams." src="../figures/correlations_with_streams.png"/></p>
+<ul>
+<li><strong>Playlists</strong> have the strongest link, led by Spotify (0.79) and Apple Music (0.77).</li>
+<li><strong>Charts</strong> have a weaker link, from 0.23 to 0.32. Shazam has none (-0.01).</li>
+<li><strong>Release year</strong> is negative (-0.23). A likely reason is that older songs have had more time to collect streams, and only lasting hits from earlier years are in the list.</li>
+<li><strong>Audio features</strong> are close to zero. The strongest are danceability and speechiness, both at -0.11.</li>
+</ul>
+<p><img alt="Streams against Spotify playlists, both on log scales." src="../figures/playlists_vs_streams.png"/></p>
+<h2 id="playlist-counts-overlap">Playlist counts overlap</h2>
+<p><img alt="Correlations between popularity features." src="../figures/popularity_heatmap.png"/></p>
+<p>Spotify and Deezer playlist counts have a correlation of 0.83. When features overlap this much, a linear model can share weight between them in many ways, so its individual weights should not be read as importance.</p>
+<h2 id="corrections-to-the-original-analysis">Corrections to the original analysis</h2>
+<p>The March 2024 analysis had problems that change some of its statements.</p>
+<p><strong>Popular songs were dropped by accident.</strong> Values such as "1,281" were read as missing in the correlation step. Together with blank Shazam values, this removed 123 of 952 songs. The removed songs average 1.46 billion streams, compared with 374 million for the rest.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Correlation with streams</th>
+<th>Original, 829 songs</th>
+<th>All 952 songs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spotify playlists</td>
+<td>0.77</td>
+<td>0.79</td>
+</tr>
+<tr>
+<td>Apple Music playlists</td>
+<td>0.66</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td>Deezer playlists</td>
+<td>0.72</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>Shazam charts</td>
+<td>0.06</td>
+<td>-0.01</td>
+</tr>
+</tbody>
+</table></div>
+<p>This affected the analysis only. The commas were handled correctly before modelling.</p>
+<p><strong>Some statements in the original report were too strong.</strong></p>
+<ul>
+<li>It called keys A and C# notable. Their p-values were 0.096 and 0.062, above the usual limit of 0.05.</li>
+<li>It said all popularity features had a meaningful link with streams. The Shazam p-value was 0.09.</li>
+<li>It named the test a "T-statistic analysis". The code calculates Pearson correlations and their p-values.</li>
+</ul>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>

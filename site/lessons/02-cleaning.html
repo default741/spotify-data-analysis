@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Cleaning and processing</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav aria-label="Main"><a class="home" href="../index.html">What explains a song's streams?</a><a href="../index.html">Course</a><a href="../learning-guide.html">Learning guide</a><a href="../whitepaper.html">Whitepaper</a><a href="../reports/index.html">Reports</a><a href="../spotify-streams.pptx">Slides</a></nav></header>
+<main id="content">
+<h1 id="2-cleaning-and-processing">2. Cleaning and processing</h1>
+<p><strong>Notebook:</strong> <a href="../notebooks/02-cleaning.html">02-cleaning.ipynb</a></p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>After this lesson you can:</p>
+<ul>
+<li>find and repair wrong types, missing values, duplicates and outliers</li>
+<li>measure the effect of every cleaning step</li>
+<li>set a test set aside and plan cross-validation</li>
+</ul>
+<h2 id="key-concepts">Key concepts</h2>
+<ul>
+<li><strong>Data type:</strong> whether a column holds numbers or text.</li>
+<li><strong>Missing value:</strong> an empty cell. <em>Why</em> it is empty matters.</li>
+<li><strong>Outlier:</strong> a value far from the others. It can be an error or a real extreme.</li>
+<li><strong>Test set:</strong> songs that are locked away until the final evaluation.</li>
+<li><strong>Data leakage:</strong> information from held-out songs reaching the model.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-repair-the-file">1. Repair the file</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Values or rows changed</th>
+<th>Songs left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load the file</td>
+<td>–</td>
+<td>953</td>
+</tr>
+<tr>
+<td>Remove the row whose stream count is text</td>
+<td>1</td>
+<td>952</td>
+</tr>
+<tr>
+<td>Turn text such as "1,281" into numbers</td>
+<td>86</td>
+<td>952</td>
+</tr>
+<tr>
+<td>Remove a song with 2,762 streams</td>
+<td>1</td>
+<td>951</td>
+</tr>
+<tr>
+<td>Keep one entry per song</td>
+<td>4</td>
+<td>947</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2-study-the-missing-values">2. Study the missing values</h3>
+<p>Two columns still have gaps: Shazam (50 songs) and key (94 songs).</p>
+<p><strong>Shazam.</strong> The original project assumed that a blank means "not in the chart". But 341 songs already have a recorded 0, and the two groups look very different:</p>
+<p><img alt="Median Spotify playlists by Shazam value. Songs with a blank are on far more playlists." src="../figures/course/02-shazam-blanks.png"/></p>
+<p>Songs with a blank are very popular, so a blank probably means "value not recorded".</p>
+<p><strong>Key.</strong> No song is listed in C, and Spotify's documentation <a href="https://developer.spotify.com/documentation/web-api/reference/get-audio-features">encodes C as 0</a>. The zeros were probably lost. We can't prove this, so "missing" becomes its own category.</p>
+<p>We don't fill any gaps yet. That happens in stage 5, inside the training folds.</p>
+<h3 id="3-lock-away-the-test-set">3. Lock away the test set</h3>
+<p>We draw lead artists at random until at least 20% of the songs are reached. All songs by a lead artist stay together.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Songs</th>
+<th>Lead artists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td>741</td>
+<td>393</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>206</td>
+<td>65</td>
+</tr>
+</tbody>
+</table></div>
+<p>Featured guests can still appear on both sides: 61% of test songs share at least one artist with training. Collaborations connect so many artists that a perfect separation would not leave a fair split.</p>
+<h3 id="4-plan-the-cross-validation">4. Plan the cross-validation</h3>
+<p>We need to make many decisions without using the test set. <strong>Cross-validation</strong> does this with the training songs alone:</p>
+<ol>
+<li>Divide the training songs into five parts, called folds.</li>
+<li>Learn from four folds and check the result on the fifth.</li>
+<li>Repeat until every fold has been used for checking once.</li>
+</ol>
+<p><img alt="Five rounds of cross-validation. The test set is never used." src="../figures/course/02-validation-plan.png"/></p>
+<p>We repeat this three times with new folds, so every model gets 15 scores. Lead artists stay together here too. Stage 6 explains the method in detail.</p>
+<h2 id="why-we-did-it-this-way">Why we did it this way</h2>
+<ul>
+<li><strong>Remove or keep an outlier?</strong> A song with 3 billion streams is real, so it stays. A song with 2,762 streams in a list of most-streamed songs is not believable, so it goes.</li>
+<li><strong>Which duplicate stays?</strong> The entry on more playlists. We did not look at the streams, because the target should not guide cleaning.</li>
+<li><strong>Why split so early?</strong> Every chart and decision after this point could otherwise be influenced by the test songs.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Filling every gap with 0 without asking why the value is missing.</li>
+<li>Calculating a mean from all songs and using it to fill gaps. That leaks test information.</li>
+<li>Splitting at random when rows belong together, such as songs by one artist.</li>
+<li>Removing real extremes because they make the model look worse.</li>
+</ul>
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>Log every step and how many rows it changed.</li>
+<li>A missing value is a clue, not only a nuisance.</li>
+<li>Split first, then explore.</li>
+</ul>
+<h2 id="practice-questions">Practice questions</h2>
+<ol>
+<li>How do we know that blank Shazam values are not zeros?</li>
+<li>Why is the text in the <code>streams</code> column removed instead of filled?</li>
+<li>The same song appears twice, once in training and once in the test set. What happens to the test score?</li>
+</ol>
+<details>
+<summary>Suggested answers</summary>
+<ol>
+<li>Songs with a blank are on about 10,200 Spotify playlists (median), and songs with a recorded 0 on about 1,500. The two groups are clearly different.</li>
+<li>Streams are the target. Teaching the model an invented answer would be wrong.</li>
+<li>It looks too good, because the model has already seen the answer.</li>
+</ol>
+</details>
+<p><strong>Previous:</strong> <a href="01-data-gathering.html">1. Data gathering</a> · <strong>Next:</strong> <a href="03-eda.html">3. Exploratory data analysis</a></p>
+</main>
+<footer><p>By Abde Manaaf Ghadiali. Independent project, not affiliated with Spotify,
+Kaggle or George Washington University. Code and text: MIT License.</p></footer>
+</body>
+</html>
