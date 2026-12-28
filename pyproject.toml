@@ -7,6 +7,8 @@ name = "spotify-streams"
 version = "1.0.0"
 description = "Explaining song stream counts with models written from scratch in NumPy"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Abde Manaaf Ghadiali" }]
 dependencies = [

@@ -85,9 +85,13 @@ tests/                   automated tests
 
 ## Credits
 
-- **Author:** Abde Manaaf Ghadiali
+- **Author:** Abde Manaaf Ghadiali, who completed the course project individually
 - **Dataset:** Nidula Elgiriyewithana, on Kaggle
 - **Libraries:** NumPy, pandas, SciPy, scikit-learn, Matplotlib and joblib. scikit-learn is used for baselines and to test the from-scratch models.
 - **2026 revision:** restructured, tested and documented with the help of Claude Code.
+
+## Licence
+
+The code and documents are available under the [MIT License](LICENSE). It does not cover the dataset, which has its own [unclear terms](docs/reports/01-data-and-licensing.md#licensing-and-terms).
 
 This is an independent project. It is not affiliated with or endorsed by Spotify, Kaggle or George Washington University.
