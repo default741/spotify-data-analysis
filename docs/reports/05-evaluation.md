@@ -88,4 +88,4 @@ Only Shazam makes a clear difference. On its own it has almost no correlation wi
 
 Shazam was not added back to the main corrected model, because that choice would be based on the test folds.
 
-The comparison also shows that the original leakage did not noticeably inflate the results.
+The comparison gives no sign that the original leakage inflated the results.

@@ -1,0 +1,5 @@
+- Framed a graduate machine learning course project as a regression problem: explaining Spotify stream counts from playlist, chart, release and audio features.
+- Cleaned a public Kaggle dataset of 953 popular songs, uncovering a missing musical key category and data-handling errors that had excluded 123 songs from correlation analysis.
+- Built linear regression, a neural network and a random forest from scratch in NumPy, packaged with automated tests and reproducible configurations.
+- Evaluated models against simple baselines using 200 random splits and repeated cross-validation, exposing data leakage and an unusually lucky original validation score.
+- Achieved a test R² of 0.73 with linear regression, versus 0.51 for a one-feature baseline; in later cross-validation, a random forest averaged 0.81 versus 0.75.

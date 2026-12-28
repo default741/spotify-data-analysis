@@ -224,6 +224,7 @@ def run(raw: pd.DataFrame, config: Config, jobs: int = -1) -> dict[str, Any]:
         "ablation_r2": pd.DataFrame([output["ablation"] for output in outputs])
         .mean()
         .to_dict(),
+        "features_per_fold": [len(output["selected"]) for output in outputs],
         "times_selected": selected.value_counts().to_dict(),
         "network_settings": network.value_counts().to_dict(),
         "folds": folds.to_dict("records"),

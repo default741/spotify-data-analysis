@@ -16,7 +16,7 @@ The songs are also mostly recent: 733 of 952 were released in 2020 or later.
 
 - **Playlists** have the strongest link, led by Spotify (0.79) and Apple Music (0.77).
 - **Charts** have a weaker link, from 0.23 to 0.32. Shazam has none (-0.01).
-- **Release year** is negative (-0.23). Older songs have had more time to collect streams, and only lasting hits from earlier years appear in the list.
+- **Release year** is negative (-0.23). A likely reason is that older songs have had more time to collect streams, and only lasting hits from earlier years are in the list.
 - **Audio features** are close to zero. The strongest are danceability and speechiness, both at -0.11.
 
 ![Streams against Spotify playlists, both on log scales.](../../figures/playlists_vs_streams.png)

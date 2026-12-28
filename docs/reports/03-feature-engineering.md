@@ -17,7 +17,7 @@ Both experiments start from the cleaned table in the [data report](01-data-and-l
 | Missing key | Filled with the artist's most common key, or "NA" | Its own category | The missing key is probably C, so guessing another key adds errors |
 | Redundant columns | Kept | Removed | See below |
 | Feature selection | Chosen once from all songs | Chosen again inside each training fold | Test songs must not influence the model |
-| Features used | 33 | 28 to 32, depending on the fold | Result of the selection |
+| Features used | 33 | 27 to 30, depending on the fold | Result of the selection |
 
 ### Filling the missing keys
 
