@@ -1,0 +1,32 @@
+# Corrected experiment added in 2026. Every choice was fixed before seeing its scores.
+seed = 2026
+
+[data]
+path = "data/spotify-2023.csv"
+# 2,762 streams is about 500 times lower than the next song: treated as a data error.
+exclude_tracks = ["Que Vuelvas"]
+
+[evaluation]
+folds = 5
+repeats = 5
+
+[features]
+# The original report's rule, applied inside each training fold only.
+significance_level = 0.05
+
+[linear_regression]
+learning_rate = 0.1
+num_iterations = 8000
+l2 = 1.0
+
+[neural_network]
+hidden_layers = [32, 32]
+# Chosen by R-squared on an inner validation split of each training fold.
+learning_rates = [0.01, 0.05, 0.1]
+epochs = [500, 2000]
+inner_validation_ratio = 0.2
+
+[random_forest]
+n_estimators = 100
+max_depth = 5
+min_samples_split = 2
